@@ -1,0 +1,5 @@
+#!/bin/sh
+# Fast checks before every push: lint + CapereKit tests on macOS. Enable once per clone with `make hooks`;
+# skip a single push with `git push --no-verify`.
+# ponytail: checks the working tree, not the exact commits being pushed; uncommitted changes can mask a failure.
+exec make lint test

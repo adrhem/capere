@@ -1,0 +1,91 @@
+# XcodeGen spec: the source of truth for Capere.xcodeproj (gitignored).
+# Run `xcodegen` (or any make target that builds) after editing this file or adding files to Capere/ or CapereAction/.
+name: Capere
+
+options:
+  deploymentTarget:
+    iOS: "27.0"
+
+# Project level, so every target builds in Swift 6 mode.
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    TARGETED_DEVICE_FAMILY: "1" # iPhone only
+
+packages:
+  CapereKit:
+    path: Packages/CapereKit
+
+targets:
+  Capere:
+    type: application
+    platform: iOS
+    sources:
+      - path: Capere
+        excludes: [buildServer.json] # local SourceKit-LSP config, see README
+    # Bundle IDs, App Group and versions live in the xcconfig; Local.xcconfig (optional) adds the team.
+    configFiles:
+      Debug: Config/Shared.xcconfig
+      Release: Config/Shared.xcconfig
+    # XcodeGen writes this file and the Info.plist on every run (both gitignored); edit the keys here.
+    entitlements:
+      path: Capere/Capere.entitlements
+      properties:
+        com.apple.security.application-groups: [$(APP_GROUP)]
+    info:
+      path: Capere/Info.plist
+      properties:
+        CFBundleDisplayName: Capere
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        # Read by CapereKit's AppGroup, so the code never hardcodes the group (plan D8).
+        AppGroup: $(APP_GROUP)
+        # SHA-256 file names are not encryption (plan D9).
+        ITSAppUsesNonExemptEncryption: false
+    dependencies:
+      - target: CapereAction
+      - package: CapereKit
+
+  CapereAction:
+    type: app-extension
+    platform: iOS
+    sources: [CapereAction]
+    configFiles:
+      Debug: Config/Shared.xcconfig
+      Release: Config/Shared.xcconfig
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_IDENTIFIER).action
+    entitlements:
+      path: CapereAction/CapereAction.entitlements
+      properties:
+        com.apple.security.application-groups: [$(APP_GROUP)]
+    info:
+      path: CapereAction/Info.plist
+      properties:
+        CFBundleDisplayName: Save to Capere
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        AppGroup: $(APP_GROUP)
+        ITSAppUsesNonExemptEncryption: false
+        # An action in the share sheet's actions list, next to Copy (plan D2).
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ui-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ActionRequestHandler
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsImageWithMaxCount: 20
+    dependencies:
+      - package: CapereKit
+
+schemes:
+  Capere:
+    build:
+      targets:
+        Capere: all
+    # The package tests also run on the iOS simulator, for code that needs iOS frameworks.
+    test:
+      targets:
+        - package: CapereKit/CapereKitTests

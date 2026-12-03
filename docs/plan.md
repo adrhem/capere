@@ -1,6 +1,6 @@
 # Capere: plan and decisions
 
-Status: **Decisions D1–D9 approved; Phase 0 (scaffolding) next.** The short version of each decision lives in the Decision log in [AGENTS.md](../AGENTS.md); this file keeps the reasoning.
+Status: **Phase 0 (scaffolding) done; Phase 1 (extension spike) next.** The short version of each decision lives in the Decision log in [AGENTS.md](../AGENTS.md); this file keeps the reasoning.
 
 Reference toolchain: Xcode 27.2, Swift 6.4, iOS 27.2.
 
@@ -98,13 +98,13 @@ Retention (D5) and accent color, through `@AppStorage(store: UserDefaults(suiteN
 ### D8. Project layout and tooling ✅
 
 - XcodeGen (`project.yml`); the generated `.xcodeproj` is gitignored. Analogy: Expo's prebuild, where `app.json` is the source of truth and the native folder is disposable.
-- `Config/Shared.xcconfig` (committed) defines `PRODUCT_BUNDLE_IDENTIFIER = me.bincat.capere`; a gitignored `Config/Local.xcconfig` sets `DEVELOPMENT_TEAM`, and a contributor's own bundle ID.
-- **App Group derived from the bundle ID:** `APP_GROUP = group.$(PRODUCT_BUNDLE_IDENTIFIER)`, used by both targets' entitlements and an `Info.plist` key the code reads. The extension's bundle ID is `$(PRODUCT_BUNDLE_IDENTIFIER).action`. A contributor changes only their bundle ID.
+- `Config/Shared.xcconfig` (committed) defines `APP_BUNDLE_IDENTIFIER = me.bincat.capere`; a gitignored `Config/Local.xcconfig` sets `DEVELOPMENT_TEAM`, and a contributor's own `APP_BUNDLE_IDENTIFIER`.
+- **Everything derives from that one ID:** the app's bundle ID is `$(APP_BUNDLE_IDENTIFIER)`, the extension's `$(APP_BUNDLE_IDENTIFIER).action`, and the App Group `group.$(APP_BUNDLE_IDENTIFIER)` (`APP_GROUP`), used by both targets' entitlements and an `Info.plist` key the code reads (`AppGroup` in CapereKit). It can't derive from `PRODUCT_BUNDLE_IDENTIFIER`: that differs per target, so the extension would get a group of its own and share nothing. A contributor changes only their ID.
 - **Two targets:** the app and the action extension.
 - **One local package, `Packages/CapereKit`, with one module:** the item model, the store (D3) and retention (D5). Foundation, CryptoKit, ImageIO and UniformTypeIdentifiers only. The app and the extension both use it; `swift test` on macOS tests it with no simulator.
 - **No dependencies.** Adding one is a decision of its own.
 - Makefile as the single source of commands, `swift format`, a pre-push hook, Swift 6 with complete strict concurrency, Swift Testing.
-- CI on GitHub Actions running `make check` on every pull request: free for public repositories, macOS runners included.
+- CI on GitHub Actions running `make check` on every push to `main` and every pull request: free for public repositories, macOS runners included.
 
 ### D9. Privacy ✅
 
@@ -120,9 +120,9 @@ Ordered by dependency. Every step ends with something verifiable and a proposed 
 
 ### Phase 0: Scaffolding
 - [x] LICENSE (MIT), README.md, AGENTS.md, CLAUDE.md, this plan.
-- [ ] .gitignore, .swift-format, .githooks, `.mcp.json` (XcodeBuildMCP, pinned).
-- [ ] `project.yml` (app + action extension, App Group, iOS 27), `Config/*.xcconfig`, Makefile.
-- [ ] `Packages/CapereKit` with one smoke test; an app that launches.
+- [x] .gitignore, .swift-format, .githooks, `.mcp.json` (XcodeBuildMCP, pinned).
+- [x] `project.yml` (app + action extension, App Group, iOS 27), `Config/Shared.xcconfig`, Makefile. The Info.plists and entitlements are generated from `project.yml` (gitignored).
+- [x] `Packages/CapereKit` with `AppGroup` (the shared container, read from `Info.plist`) and its test; an app that launches to its empty state; an action extension that accepts a request and saves nothing yet.
 - **Verify:** `make check` passes; `make run` opens the app on the simulator.
 
 ### Phase 1: Extension spike (D2)
@@ -146,7 +146,7 @@ Ordered by dependency. Every step ends with something verifiable and a proposed 
 
 ### Phase 5: Release
 - [ ] App IDs for the app and the extension, with the App Group capability (`xcodebuild -allowProvisioningUpdates` registers them on the first device build).
-- [ ] `PrivacyInfo.xcprivacy` (D9), CI.
+- [ ] `PrivacyInfo.xcprivacy` (D9), CI (`make check` on every push to `main`, pull requests and releases).
 - [ ] `make archive` and `make upload` (an App Store build through `xcodebuild -exportArchive`), TestFlight.
 - [ ] App Store listing: screenshots, description, privacy label, and App Review notes explaining how to reach *Save to Capere* (the action starts under *More*).
 - **Verify:** a TestFlight build installs and saves from the share sheet; the App Store submission is accepted.

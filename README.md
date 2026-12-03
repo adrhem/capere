@@ -4,7 +4,7 @@ A clipboard history for iOS. Save text and images from anywhere, and copy them a
 
 *Capere* is Latin for "to take".
 
-> **Status:** planning. The decisions are made and Phase 0 (scaffolding) is next. See [docs/plan.md](docs/plan.md).
+> **Status:** early development. The project builds and launches; saving from the share sheet comes next (Phase 1). See [docs/plan.md](docs/plan.md).
 
 ## How it works
 
@@ -48,10 +48,10 @@ Simulator builds need no signing setup. For a device, create `Config/Local.xccon
 
 ```
 DEVELOPMENT_TEAM = ABCDE12345
-PRODUCT_BUNDLE_IDENTIFIER = com.example.capere
+APP_BUNDLE_IDENTIFIER = com.example.capere
 ```
 
-The App Group (`group.<bundle ID>`) and the extension's bundle ID (`<bundle ID>.action`) follow from it.
+The extension's bundle ID (`<your ID>.action`) and the App Group (`group.<your ID>`) follow from it.
 
 Then, once:
 

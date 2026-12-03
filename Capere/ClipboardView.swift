@@ -48,7 +48,7 @@ struct ClipboardView: View {
                         .confirmationDialog(
                             "Clear the clipboard?", isPresented: $confirmsClear, titleVisibility: .visible
                         ) {
-                            Button("Clear", role: .destructive) { change { try $0.clear() } }
+                            Button("Clear", role: .destructive) { change { $0.clear() } }
                         } message: {
                             Text("Pinned items stay.")
                         }
@@ -87,7 +87,7 @@ struct ClipboardView: View {
 
     private func reload() {
         guard let store else { return }
-        try? store.prune(now: .now, retention: retention)
+        store.prune(now: .now, retention: retention)
         withAnimation { items = store.items(now: .now, retention: retention) }
     }
 

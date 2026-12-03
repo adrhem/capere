@@ -32,9 +32,10 @@ Liquid Glass needs iOS 26 or later; iOS 27 is the current system and the referen
 
 - **Both extensions ship, with the same code.** "Save to Capere" (`CapereAction`, no UI: the sheet closes once the items are saved) and "Capere" in the app row (`CapereShare`, a checkmark that closes itself). Each is a thin target around the same `Saver`; the difference is the `Info.plist`. Each one is where some people look first.
 - **Activation rule:** text, a web URL (saved as text) and up to 20 images. Anything else (PDFs, videos, contacts) doesn't offer Capere.
-- **Images go in as files:** `loadFileRepresentation` copies the bytes and never decodes them. Extensions have a tight memory limit (~120 MB), and a decoded 48 MP photo would exceed it. When an app hands over only an in-memory image (no file), it's encoded once as PNG.
+- **Images go in as files:** `loadFileRepresentation` copies the bytes and never decodes them. Extensions have a tight memory limit (~120 MB), and a decoded 48 MP photo would exceed it. When an app hands over only an in-memory image (no file), it's encoded once as PNG, up to 16 MP (a bigger one wouldn't fit the extension's memory once decoded).
 - **Some apps offer only `public.image`** (no concrete format, no file extension): the file is named after the format ImageIO finds in its bytes.
 - **Text comes in different classes:** apps register `public.plain-text` as a string, as data, or as an attributed string, and asking for the wrong one fails ("could not coerce an item to class NSString"). Each is tried in turn. Messages hands over plain-text data that is a keyed archive of a string; it's unarchived (secure coding, strings only), never saved as is.
+- **Limits:** text up to 1 MB, so every card can read its whole text without stalling the list.
 - The loading lives in CapereKit (`Store+ItemProvider.swift`), shared by both extensions and by Paste, and tested on the simulator.
 
 ## D3. Storage: files in the App Group container, no database
@@ -53,8 +54,8 @@ The app and the extensions are separate processes, so the data lives in a shared
 - **Layout:** `Items/<sha256>.<ext>` in the App Group container. Text is `.txt` (UTF-8); images keep their bytes and extension (`.heic`, `.jpg`, `.png`, `.gif`).
 - **Order:** the file's modification date, newest first.
 - **No duplicates for free:** the name is the content's hash, so saving the same text or image again only moves it to the top (updates its date), as Android does.
-- **Pinned items:** `Pinned/<sha256>.<ext>`. Pinning and unpinning move the file; auto-delete (D5) and Clear (D6) skip that folder. Pinned items show first, then the rest, each group newest first. Saving content that's already pinned only updates its date.
-- **Atomic writes:** each save writes a hidden temporary file and renames it into place, so a reader never sees half a file.
+- **Pinned items:** `Pinned/<sha256>.<ext>`. Pinning and unpinning move the file; auto-delete (D5) and Clear (D6) skip that folder. Pinned items show first, then the rest, each group newest first. Saving content that's already pinned only updates its date. If the same content ends up in both folders (an extension saved it while the app pinned it), it shows once, pinned.
+- **Atomic writes:** each save writes a hidden temporary file (already protected) and renames it into place, so a reader never sees half a file. The temporary file is removed whether the save succeeds or fails, and pruning (D5) removes one left by an extension iOS killed mid-save.
 - **Across processes:** an extension runs while Capere is in the background, so the app rereads the folders each time it becomes active (`scenePhase == .active`). No notifications between processes.
 - **Protection:** `NSFileProtectionComplete` (a clipboard may hold passwords; the app and the extensions only run unlocked). Excluded from iCloud backup: it's short-lived data.
 - **Thumbnails** aren't stored: ImageIO (`CGImageSourceCreateThumbnailAtIndex`) downsamples to the card's size, off the main thread and only while the card is on screen.

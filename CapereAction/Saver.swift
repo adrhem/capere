@@ -22,13 +22,13 @@ enum Saver {
             }
             log.add(provider, result, since: start)
         }
-        try? store.prune(now: now, retention: Retention(from: AppGroup.defaults))
+        store.prune(now: now, retention: Retention(from: AppGroup.defaults))
         log.write(to: store)
     }
 }
 
-/// Debug builds only: what each app hands over (its types, the file saved, the time and the memory left), appended to
-/// `extension-log.txt` in the container and shown in Settings. It answers the device checks of plan D2.
+/// Debug builds only: what each app hands over (its types, the file type and size, the time and the memory left; never
+/// the content), appended to `extension-log.txt` in the container and shown in Settings.
 struct DebugLog {
     #if DEBUG
         private var text: String
@@ -43,8 +43,8 @@ struct DebugLog {
         ) {
             let outcome =
                 switch result {
-                case .success(let item?):
-                    "\(item.id.prefix(8))….\(item.url.pathExtension) (\(Self.size(item.url)))"
+                // The extension and size only: even part of the hash could give away a short PIN.
+                case .success(let item?): ".\(item.url.pathExtension) (\(Self.size(item.url)))"
                 case .success(nil): "skipped (no text, URL or image)"
                 case .failure(let error): "FAILED: \(error.localizedDescription)"
                 }

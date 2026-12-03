@@ -1,6 +1,6 @@
 import Foundation
 
-/// The App Group the app and the action extension share (plan D3, D8). Its ID comes from each target's Info.plist
+/// The App Group the app and the extensions share (plan D3, D8). Its ID comes from each target's Info.plist
 /// (`AppGroup`, set from `APP_GROUP` in the xcconfig), so no code hardcodes it and a contributor changes only their
 /// bundle ID.
 public enum AppGroup {

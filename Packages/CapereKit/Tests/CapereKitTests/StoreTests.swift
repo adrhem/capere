@@ -51,11 +51,11 @@ final class StoreTests {
         try store.save(text: "newer", now: minutes(1))
         #expect(store.items(now: minutes(1), retention: .never).map { $0.text() } == ["keep", "newer"])
 
-        try store.prune(now: minutes(60 * 48), retention: .oneDay)
+        store.prune(now: minutes(60 * 48), retention: .oneDay)
         #expect(store.items(now: minutes(60 * 48), retention: .never) == [pinned])
 
         try store.save(text: "another", now: minutes(2))
-        try store.clear()
+        store.clear()
         #expect(store.items(now: minutes(3), retention: .never) == [pinned])
     }
 
@@ -80,14 +80,14 @@ final class StoreTests {
         #expect(store.items(now: now, retention: .fifteenMinutes) == [recent])
         #expect(FileManager.default.fileExists(atPath: old.url.path))
 
-        try store.prune(now: now, retention: .fifteenMinutes)
+        store.prune(now: now, retention: .fifteenMinutes)
         #expect(!FileManager.default.fileExists(atPath: old.url.path))
         #expect(store.items(now: now, retention: .never) == [recent])
     }
 
     @Test func neverKeepsEverything() throws {
         try store.save(text: "a", now: start)
-        try store.prune(now: minutes(60 * 24 * 365), retention: .never)
+        store.prune(now: minutes(60 * 24 * 365), retention: .never)
         #expect(store.items(now: minutes(60 * 24 * 365), retention: .never).count == 1)
     }
 
@@ -120,6 +120,43 @@ final class StoreTests {
         #expect(store.items(now: start, retention: .never).isEmpty)
         // No temporary file is left behind either.
         #expect((try? FileManager.default.contentsOfDirectory(atPath: store.unpinned.path)) == [])
+    }
+
+    @Test func refusesTextOverTheLimit() {
+        let text = String(repeating: "a", count: Store.maxTextBytes + 1)
+        #expect(throws: Store.Failure.tooLarge) { try store.save(text: text, now: start) }
+        #expect(store.items(now: start, retention: .never).isEmpty)
+    }
+
+    @Test func pruneRemovesAbandonedTemporaryFiles() throws {
+        try store.save(text: "a", now: start)
+        // As an extension killed mid-save leaves it: hidden, so the list never shows it.
+        let abandoned = store.unpinned.appending(path: ".abandoned.tmp")
+        let fresh = store.unpinned.appending(path: ".fresh.tmp")
+        try Data("secret".utf8).write(to: abandoned)
+        try Data("saving".utf8).write(to: fresh)
+        try FileManager.default.setAttributes([.modificationDate: start], ofItemAtPath: abandoned.path)
+        try FileManager.default.setAttributes([.modificationDate: minutes(55)], ofItemAtPath: fresh.path)
+
+        store.prune(now: minutes(60), retention: .never)
+        #expect(!FileManager.default.fileExists(atPath: abandoned.path))
+        #expect(FileManager.default.fileExists(atPath: fresh.path))
+    }
+
+    @Test func contentInBothFoldersShowsOncePinned() throws {
+        // An extension saved "a" while the app pinned it: one copy in each folder.
+        let unpinned = try store.save(text: "a", now: start)
+        try FileManager.default.createDirectory(at: store.pinned, withIntermediateDirectories: true)
+        try FileManager.default.copyItem(at: unpinned.url, to: store.pinned.appending(path: unpinned.id))
+
+        let items = store.items(now: minutes(1), retention: .never)
+        #expect(items.map(\.id) == [unpinned.id])
+        #expect(items.first?.isPinned == true)
+
+        // Pinning the stray copy keeps one.
+        try store.setPinned(unpinned, true, now: minutes(1))
+        #expect(!FileManager.default.fileExists(atPath: unpinned.url.path))
+        #expect(store.items(now: minutes(1), retention: .never).count == 1)
     }
 
     @Test func retentionReadsItsSavedValue() throws {

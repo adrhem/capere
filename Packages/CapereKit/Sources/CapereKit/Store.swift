@@ -27,7 +27,13 @@ public struct Store: Sendable {
         case emptyText
         /// ImageIO can't read the bytes: the caller can decode the image itself and save it as data.
         case unreadableImage
+        /// Text over `maxTextBytes`, or an image too big to decode within an extension's memory.
+        case tooLarge
     }
+
+    /// `ponytail:` a fixed cap, so every card reads its whole text without stalling the list. Upgrade path: read only a
+    /// prefix for the card, and lift the cap.
+    public static let maxTextBytes = 1_000_000
 
     public let root: URL
 
@@ -48,25 +54,31 @@ public struct Store: Sendable {
     @discardableResult
     public func save(text: String, now: Date) throws -> Item {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw Failure.emptyText }
-        let temporary = try temporaryFile()
-        try Data(text.utf8).write(to: temporary)
-        return try add(temporary, extension: "txt", now: now)
+        let data = Data(text.utf8)
+        guard data.count <= Self.maxTextBytes else { throw Failure.tooLarge }
+        return try withTemporaryFile { temporary in
+            try write(data, to: temporary)
+            return try add(temporary, extension: "txt", now: now)
+        }
     }
 
     /// Copies the image file, never decoding it (an extension's memory limit is tight), and names it after the format in
     /// its bytes: some apps offer only `public.image`, with no extension.
     @discardableResult
     public func save(imageAt source: URL, now: Date) throws -> Item {
-        let temporary = try temporaryFile()
-        try FileManager.default.copyItem(at: source, to: temporary)
-        return try addImage(temporary, now: now)
+        try withTemporaryFile { temporary in
+            try FileManager.default.copyItem(at: source, to: temporary)
+            try protect(temporary)
+            return try addImage(temporary, now: now)
+        }
     }
 
     @discardableResult
     public func save(imageData data: Data, now: Date) throws -> Item {
-        let temporary = try temporaryFile()
-        try data.write(to: temporary)
-        return try addImage(temporary, now: now)
+        try withTemporaryFile { temporary in
+            try write(data, to: temporary)
+            return try addImage(temporary, now: now)
+        }
     }
 
     private func addImage(_ temporary: URL, now: Date) throws -> Item {
@@ -74,16 +86,26 @@ public struct Store: Sendable {
             let format = CGImageSourceGetType(source).flatMap({ UTType($0 as String) }),
             let ext = format.preferredFilenameExtension
         else {
-            try? FileManager.default.removeItem(at: temporary)
             throw Failure.unreadableImage
         }
         return try add(temporary, extension: ext, now: now)
     }
 
-    /// Hidden (a leading dot), so listing skips it until it's moved to its final name: a save is atomic.
-    private func temporaryFile() throws -> URL {
+    /// Hidden (a leading dot), so listing skips it until it's moved to its final name: a save is atomic. Removed whether
+    /// the save succeeds or fails; one left by an extension iOS killed mid-save is removed by `prune`.
+    private func withTemporaryFile<T>(_ body: (URL) throws -> T) throws -> T {
         try createFolder(unpinned)
-        return unpinned.appending(path: ".\(UUID().uuidString).tmp")
+        let temporary = unpinned.appending(path: ".\(UUID().uuidString).tmp")
+        defer { try? FileManager.default.removeItem(at: temporary) }
+        return try body(temporary)
+    }
+
+    private func write(_ data: Data, to url: URL) throws {
+        #if os(iOS)
+            try data.write(to: url, options: .completeFileProtection)
+        #else
+            try data.write(to: url)
+        #endif
     }
 
     /// Moves the file to its hash's name. The same bytes saved again only move to the top (a new date), pinned or not.
@@ -103,7 +125,6 @@ public struct Store: Sendable {
                 // The other process saved the same bytes in the meantime.
             }
         }
-        try? fileManager.removeItem(at: temporary)
         try touch(destination, now: now)
         return Item(url: destination, date: now, isPinned: destination.deletingLastPathComponent() == pinned)
     }
@@ -114,8 +135,13 @@ public struct Store: Sendable {
     /// even before `prune` deletes them (plan D5).
     public func items(now: Date, retention: Retention) -> [Item] {
         let newestFirst: (Item, Item) -> Bool = { $0.date > $1.date }
-        let unpinned = list(unpinned, pinned: false).filter { !retention.hasExpired($0, now: now) }
-        return list(pinned, pinned: true).sorted(by: newestFirst) + unpinned.sorted(by: newestFirst)
+        let pinned = list(pinned, pinned: true)
+        let pinnedIDs = Set(pinned.map(\.id))
+        // The same content in both folders (an extension saved it while the app pinned it) shows once, pinned.
+        let unpinned = list(unpinned, pinned: false).filter {
+            !retention.hasExpired($0, now: now) && !pinnedIDs.contains($0.id)
+        }
+        return pinned.sorted(by: newestFirst) + unpinned.sorted(by: newestFirst)
     }
 
     private func list(_ folder: URL, pinned: Bool) -> [Item] {
@@ -139,7 +165,12 @@ public struct Store: Sendable {
         let folder = pin ? pinned : unpinned
         try createFolder(folder)
         let destination = folder.appending(path: item.id)
-        try FileManager.default.moveItem(at: item.url, to: destination)
+        do {
+            try FileManager.default.moveItem(at: item.url, to: destination)
+        } catch  where FileManager.default.fileExists(atPath: destination.path) {
+            // An extension saved the same bytes to the other folder in the meantime: one copy is enough.
+            try FileManager.default.removeItem(at: item.url)
+        }
         let date = pin ? item.date : now
         if !pin { try touch(destination, now: now) }
         return Item(url: destination, date: date, isPinned: pin)
@@ -149,30 +180,40 @@ public struct Store: Sendable {
         try FileManager.default.removeItem(at: item.url)
     }
 
-    /// Deletes every unpinned item (plan D6).
-    public func clear() throws {
-        for item in list(unpinned, pinned: false) { try delete(item) }
+    /// Deletes every unpinned item (plan D6). One that fails (another process deleted it first) doesn't stop the rest.
+    public func clear() {
+        for item in list(unpinned, pinned: false) { try? delete(item) }
     }
 
-    /// Deletes the unpinned items older than `retention` (plan D5).
-    public func prune(now: Date, retention: Retention) throws {
-        for item in list(unpinned, pinned: false) where retention.hasExpired(item, now: now) { try delete(item) }
+    /// Deletes the unpinned items older than `retention` (plan D5), and the temporary files of saves that never finished.
+    public func prune(now: Date, retention: Retention) {
+        for item in list(unpinned, pinned: false) where retention.hasExpired(item, now: now) { try? delete(item) }
+        let files =
+            (try? FileManager.default.contentsOfDirectory(
+                at: unpinned, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+        for file in files where file.lastPathComponent.hasPrefix(".") && file.pathExtension == "tmp" {
+            // A save takes seconds; one ten minutes old was abandoned.
+            let date = try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+            if let date, now.timeIntervalSince(date) > 600 { try? FileManager.default.removeItem(at: file) }
+        }
     }
 
     // MARK: Files
 
     private func touch(_ url: URL, now: Date) throws {
-        var attributes: [FileAttributeKey: Any] = [.modificationDate: now]
-        #if os(iOS)
-            // A clipboard may hold passwords; the app and the extension only run unlocked (plan D3).
-            attributes[.protectionKey] = FileProtectionType.complete
-        #endif
-        try FileManager.default.setAttributes(attributes, ofItemAtPath: url.path)
+        try FileManager.default.setAttributes([.modificationDate: now], ofItemAtPath: url.path)
+        try protect(url)
     }
 
-    /// Short-lived data: kept out of iCloud backups (plan D3).
+    /// A clipboard may hold passwords; the app and the extensions only run unlocked (plan D3).
+    private func protect(_ url: URL) throws {
+        #if os(iOS)
+            try FileManager.default.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: url.path)
+        #endif
+    }
+
+    /// Short-lived data: kept out of iCloud backups (plan D3). Set on every save, so a failed attempt is retried.
     private func createFolder(_ folder: URL) throws {
-        guard !FileManager.default.fileExists(atPath: folder.path) else { return }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         var values = URLResourceValues()
         values.isExcludedFromBackup = true

@@ -6,6 +6,10 @@
     // iOS only: UIKit decodes the images ImageIO can't read, and makes attributed strings readable from a provider.
     // Tested on the simulator (`make test-sim`).
     extension Store {
+        /// `ponytail:` 16 MP decode to 64 MB, about half an extension's memory, leaving room for the PNG. Only images ImageIO
+        /// can't read are decoded; a camera photo comes as a file and is never decoded. Upgrade path: downsample instead.
+        static let maxDecodedPixels: CGFloat = 16_000_000
+
         /// Saves what an item provider holds, from the share sheet or `PasteButton` (plan D2, D6): an image, text, or a web
         /// URL as text. Nil when it holds none of them.
         nonisolated(nonsending) public func save(_ provider: NSItemProvider, now: Date) async throws -> Item? {
@@ -44,8 +48,12 @@
                     return item
                 }
             }
-            let png: Data = try await provider.object(UIImage.self) { $0.pngData() }
-            return try save(imageData: png, now: now)
+            let png = try await provider.object(UIImage.self) { image -> Result<Data, Failure>? in
+                let pixels = image.size.width * image.scale * image.size.height * image.scale
+                guard pixels <= Self.maxDecodedPixels else { return .failure(.tooLarge) }
+                return image.pngData().map { .success($0) }
+            }
+            return try save(imageData: png.get(), now: now)
         }
     }
 

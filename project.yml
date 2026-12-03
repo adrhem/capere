@@ -12,7 +12,6 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    TARGETED_DEVICE_FAMILY: "1" # iPhone only
     # Extracts the UI strings at build time (.stringsdata), as new Xcode projects do.
     SWIFT_EMIT_LOC_STRINGS: YES
 
@@ -33,6 +32,9 @@ targets:
     configFiles:
       Debug: Config/Shared.xcconfig
       Release: Config/Shared.xcconfig
+    # iPhone only, per target: XcodeGen's iOS preset sets "1,2" on every target, which overrides a project setting.
+    settings:
+      TARGETED_DEVICE_FAMILY: "1"
     # XcodeGen writes this file and the Info.plist on every run (both gitignored); edit the keys here.
     entitlements:
       path: Capere/Capere.entitlements
@@ -45,6 +47,11 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        # App Store validation rejects a bundle that declares none.
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         # Read by CapereKit's AppGroup, so the code never hardcodes the group (plan D8).
         AppGroup: $(APP_GROUP)
         # SHA-256 file names are not encryption (plan D9).
@@ -66,6 +73,7 @@ targets:
       Release: Config/Shared.xcconfig
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_IDENTIFIER).action
+      TARGETED_DEVICE_FAMILY: "1"
     entitlements:
       path: CapereAction/CapereAction.entitlements
       properties:
@@ -105,6 +113,7 @@ targets:
       Release: Config/Shared.xcconfig
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_IDENTIFIER).share
+      TARGETED_DEVICE_FAMILY: "1"
     entitlements:
       path: CapereShare/CapereShare.entitlements
       properties:

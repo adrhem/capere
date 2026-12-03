@@ -146,7 +146,8 @@ Ordered by dependency. Every step ends with something verifiable and a proposed 
 
 ### Phase 4: Settings and polish
 - [x] Settings sheet (retention, accent color, About), pruning on becoming active and on every save. The list also hides items as they expire while it's open (it redraws every minute).
-- [ ] Icon (Icon Composer) and the extension glyph; String Catalog en + es; VoiceOver pass.
+- [x] String Catalogs in English and Spanish (`Localizable.xcstrings` per target, `InfoPlist.xcstrings` for the action's name).
+- [ ] Icon (Icon Composer) and the extension glyph; VoiceOver pass on a device.
 - **Verify:** with 15 minutes, an unpinned item saved 16 minutes ago doesn't show and its file is gone, and a pinned one stays; the accent color changes the app and the extension.
 
 ### Phase 5: Release

@@ -5,12 +5,16 @@ name: Capere
 options:
   deploymentTarget:
     iOS: "27.0"
+  # The UI is in English and Spanish (plan D7): String Catalogs (Localizable.xcstrings, InfoPlist.xcstrings) per target.
+  developmentLanguage: en
 
 # Project level, so every target builds in Swift 6 mode.
 settings:
   base:
     SWIFT_VERSION: "6.0"
     TARGETED_DEVICE_FAMILY: "1" # iPhone only
+    # Extracts the UI strings at build time (.stringsdata), as new Xcode projects do.
+    SWIFT_EMIT_LOC_STRINGS: YES
 
 packages:
   CapereKit:

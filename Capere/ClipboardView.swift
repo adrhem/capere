@@ -162,7 +162,9 @@ private struct ItemCard: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(text.map { "Copy: \($0.prefix(200))" } ?? String(localized: "Copy: Image"))
+            .accessibilityLabel(
+                text.map { String(localized: "Copy: \(String($0.prefix(200)))") } ?? String(localized: "Copy: Image")
+            )
             .accessibilityValue(item.isPinned ? String(localized: "Pinned") : "")
             .accessibilityAddTraits(.isButton)
             .accessibilityActions {

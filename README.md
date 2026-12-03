@@ -4,6 +4,10 @@ A clipboard history for iOS. Save text and images from anywhere, and copy them a
 
 *Capere* is Latin for "to take".
 
+<p align="center">
+  <img src="docs/demo.gif" width="300" alt="Capere's list of saved items: a pinned Isaac Asimov quote, a Julio Cortázar poem and a photo. Searching &quot;vacios&quot; finds the poem, accents ignored.">
+</p>
+
 > **Status:** early development, not yet on the App Store. The design decisions are in [docs/plan.md](docs/plan.md).
 
 ## How it works

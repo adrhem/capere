@@ -51,7 +51,7 @@ DEVELOPMENT_TEAM = ABCDE12345
 APP_BUNDLE_IDENTIFIER = com.example.capere
 ```
 
-The extension's bundle ID (`<your ID>.action`) and the App Group (`group.<your ID>`) follow from it.
+The extensions' bundle IDs (`<your ID>.action`, `<your ID>.share`) and the App Group (`group.<your ID>`) follow from it.
 
 Then, once:
 
@@ -71,4 +71,4 @@ Agents and humans: read [AGENTS.md](AGENTS.md) first. It holds the conventions, 
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE). The app icon uses third-party works listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

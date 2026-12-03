@@ -4,7 +4,7 @@
 
 import PackageDescription
 
-// One module, used by the app and the action extension (plan D8). No dependencies.
+// One module, used by the app and both extensions (plan D8). No dependencies.
 let package = Package(
     name: "CapereKit",
     // iOS is what ships; macOS lets `swift test` run without a simulator.

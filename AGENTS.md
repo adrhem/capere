@@ -42,7 +42,7 @@ Capere/                  # app target: SwiftUI views only
 CapereAction/            # action extension ("Save to Capere"): hands the shared items to the store (Saver.swift)
 CapereShare/             # share extension ("Capere" in the app row): the same Saver, with a checkmark
 Packages/CapereKit/      # local SPM package, one module
-  Sources/CapereKit      # item model, file store, retention. Foundation, CryptoKit, ImageIO, UniformTypeIdentifiers only.
+  Sources/CapereKit      # item model, file store, retention. Foundation, CryptoKit, ImageIO, UniformTypeIdentifiers; UIKit to read item providers.
   Tests/CapereKitTests
 docs/
 ```
@@ -77,7 +77,7 @@ Every simulator target accepts `SIM="<device name>"` (default `iPhone 18 Pro`). 
 - Swift 6 language mode with complete strict concurrency checking. No warnings left behind.
 - **Tests**: Swift Testing (`import Testing`, `@Test`, `#expect`), not XCTest. Store and retention logic must be deterministic: inject the clock and the container folder; never call `Date()` inside it. Tests use a temporary folder, never the real App Group container.
 - No mocking frameworks. To fake a dependency, implement its protocol in the test target.
-- **No dependencies.** Adding one is a decision: it goes in the Decision log, must be MIT/BSD/Apache-compatible, is pinned with `exact:` in `Package.swift`, and is listed in a `THIRD_PARTY_NOTICES.md`.
+- **No dependencies.** Adding one is a decision: it goes in the Decision log, must be MIT/BSD/Apache-compatible, is pinned with `exact:` in `Package.swift`, and is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), as is any third-party asset (the icon's glyph and font).
 - **The on-disk layout is a contract** (plan D3): an update must read what the previous version wrote. A change ships with a one-time move at launch.
 - The app never reads the clipboard on its own; only `PasteButton` does (plan D6).
 - Never commit real clipboard content. Test data is generated in the tests.

@@ -1,8 +1,9 @@
-// Build settings shared by every configuration of both targets (the app and the action extension).
+// Build settings shared by every configuration of every target (the app, the action and the share extension).
 // Precedence: project.yml `settings` > this file > Xcode defaults. Local.xcconfig is included last, so it overrides this file.
 
-// Everything else derives from this one ID (plan D8): the app's bundle ID, the extension's (`.action`, set in project.yml)
-// and the App Group both targets share. Both bundle IDs must be prefixed by it, and both targets must read one group.
+// Everything else derives from this one ID (plan D8): the app's bundle ID, the extensions' (`.action` and `.share`, set
+// in project.yml) and the App Group every target shares. Every bundle ID must start with it, and every target reads one
+// group.
 APP_BUNDLE_IDENTIFIER = me.bincat.capere
 PRODUCT_BUNDLE_IDENTIFIER = $(APP_BUNDLE_IDENTIFIER)
 APP_GROUP = group.$(APP_BUNDLE_IDENTIFIER)

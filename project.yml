@@ -1,5 +1,5 @@
 # XcodeGen spec: the source of truth for Capere.xcodeproj (gitignored).
-# Run `xcodegen` (or any make target that builds) after editing this file or adding files to Capere/ or CapereAction/.
+# Run `xcodegen` (or any make target that builds) after editing this file or adding files to a target's folder.
 name: Capere
 
 options:

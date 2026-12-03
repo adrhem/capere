@@ -51,11 +51,18 @@
 
     extension NSItemProvider {
         /// Apps register text as different classes (a string, data, an attributed string), and asking for the wrong one
-        /// fails ("could not coerce an item to class NSString"), so each is tried in turn.
+        /// fails ("could not coerce an item to class NSString"), so each is tried in turn. Messages hands over plain-text
+        /// data that is a keyed archive of a string: it's unarchived, never saved as is.
         nonisolated(nonsending) func text(type: UTType) async throws -> String {
             if let string = try? await bridged(String.self) { return string }
-            if let data = try? await data(type: type), let string = String(data: data, encoding: .utf8) {
-                return string
+            if let data = try? await data(type: type) {
+                let archived = try? NSKeyedUnarchiver.unarchivedObject(
+                    ofClasses: [NSString.self, NSAttributedString.self], from: data)
+                if let string = (archived as? String) ?? (archived as? NSAttributedString)?.string
+                    ?? String(data: data, encoding: .utf8)
+                {
+                    return string
+                }
             }
             return try await object(NSAttributedString.self) { $0.string }
         }

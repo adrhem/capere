@@ -28,7 +28,7 @@ struct SettingsView: View {
                     LabeledContent("Version", value: Self.version)
                     Link("Source Code", destination: URL(string: "https://github.com/adrhem/capere")!)
                     Link("MIT License", destination: URL(string: "https://github.com/adrhem/capere/blob/main/LICENSE")!)
-                    LabeledContent("Made by", value: "Adrián Hernández")
+                    LabeledContent("Made by", value: "adrhem")
                 }
 
                 #if DEBUG

@@ -44,14 +44,17 @@ struct ClipboardView: View {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button("Clear", systemImage: "trash") { confirmsClear = true }
                         .disabled(!items.contains { !$0.isPinned })
+                        // On the button, so the popover points at it, not at the list.
+                        .confirmationDialog(
+                            "Clear the clipboard?", isPresented: $confirmsClear, titleVisibility: .visible
+                        ) {
+                            Button("Clear", role: .destructive) { change { try $0.clear() } }
+                        } message: {
+                            Text("Pinned items stay.")
+                        }
                     PasteButton(supportedContentTypes: [.plainText, .image, .url], payloadAction: paste)
                         .labelStyle(.iconOnly)
                 }
-            }
-            .confirmationDialog("Clear the clipboard?", isPresented: $confirmsClear, titleVisibility: .visible) {
-                Button("Clear", role: .destructive) { change { try $0.clear() } }
-            } message: {
-                Text("Pinned items stay.")
             }
             .sheet(isPresented: $showsSettings) { SettingsView() }
         }

@@ -15,9 +15,10 @@
             try? FileManager.default.removeItem(at: store.root)
         }
 
-        /// How apps register text: as a string, as plain-text data, or as an attributed string.
+        /// How apps register text: as a string, as plain-text data, as an attributed string, or as plain-text data that
+        /// holds a keyed archive of a string (Messages).
         enum TextShape: CaseIterable, Sendable {
-            case string, data, attributedString
+            case string, data, attributedString, archived
 
             func provider() -> NSItemProvider {
                 switch self {
@@ -32,6 +33,15 @@
                     return provider
                 case .attributedString:
                     return NSItemProvider(object: NSAttributedString(string: "hello"))
+                case .archived:
+                    let provider = NSItemProvider()
+                    provider.registerDataRepresentation(for: .plainText) {
+                        $0(
+                            try? NSKeyedArchiver.archivedData(
+                                withRootObject: "hello" as NSString, requiringSecureCoding: true), nil)
+                        return nil
+                    }
+                    return provider
                 }
             }
         }

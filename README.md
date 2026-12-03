@@ -8,7 +8,7 @@ A clipboard history for iOS. Save text and images from anywhere, and copy them a
   <img src="docs/demo.gif" width="300" alt="Capere's list of saved items: a pinned Isaac Asimov quote, a Julio Cortázar poem and a photo. Searching &quot;vacios&quot; finds the poem, accents ignored.">
 </p>
 
-> **Status:** early development, not yet on the App Store. The design decisions are in [docs/plan.md](docs/plan.md).
+> **Status:** version 1.0, coming soon to the App Store. The design decisions are in [docs/plan.md](docs/plan.md).
 
 ## How it works
 
@@ -22,7 +22,7 @@ Capere shows what you saved as a list of cards, newest first. Tap a card to copy
 ## Principles
 
 - Native frameworks only: SwiftUI, Liquid Glass, the share sheet. No dependencies.
-- Private by design: no network, no analytics, no account. Everything stays on your iPhone, and Capere never reads the clipboard unless you tap Paste.
+- Private by design: no network, no analytics, no account. Everything stays on your iPhone, and Capere never reads the clipboard unless you tap Paste. See the [privacy policy](PRIVACY.md).
 - One screen, simple on purpose.
 
 ## Requirements
@@ -71,7 +71,7 @@ Install the Swift extension. SourceKit-LSP understands `Packages/CapereKit` on i
 
 ## Contributing
 
-Agents and humans: read [AGENTS.md](AGENTS.md) first. It holds the conventions, commands and decision log.
+Agents and humans: read [AGENTS.md](AGENTS.md) first. It holds the conventions, commands and decision log. The App Store listing and the release checklist are in [docs/app-store.md](docs/app-store.md).
 
 ## License
 

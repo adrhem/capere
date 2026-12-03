@@ -1,6 +1,46 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%lld items will be deleted. Pinned items stay.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item will be deleted. Pinned items stay."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items will be deleted. Pinned items stay."
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Se borrará %lld elemento. Los fijados se conservan."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Se borrarán %lld elementos. Los fijados se conservan."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "1 Day": {
       "localizations": {
         "es": {
@@ -74,12 +114,32 @@
         }
       }
     },
-    "Clear the clipboard?": {
+    "Clear History": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Limpiar el portapapeles?"
+            "value": "Borrar historial"
+          }
+        }
+      }
+    },
+    "Clear History?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Borrar el historial?"
+          }
+        }
+      }
+    },
+    "Clear History…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar historial…"
           }
         }
       }
@@ -210,6 +270,16 @@
         }
       }
     },
+    "More": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más"
+          }
+        }
+      }
+    },
     "Never": {
       "localizations": {
         "es": {
@@ -280,16 +350,6 @@
         }
       }
     },
-    "Pinned items stay.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los elementos fijados se quedan."
-          }
-        }
-      }
-    },
     "Purple": {
       "localizations": {
         "es": {
@@ -306,6 +366,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rojo"
+          }
+        }
+      }
+    },
+    "Search Text": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar texto"
           }
         }
       }

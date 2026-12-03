@@ -12,7 +12,7 @@ Reference toolchain: Xcode 27.2, Swift 6.4, iOS 27.2.
 - **How things get in:** iOS doesn't let an app watch the clipboard or add itself to the text selection menu. That leaves two ways in:
   1. **The share sheet:** select text or an image → *Share* → *Capere* in the app row, or *Save to Capere* in the actions list (D2).
   2. **Paste inside the app:** copy as usual, open Capere, tap Paste (D6).
-- **The app:** one screen. Paste, Clear and Settings in the toolbar; cards below. Tapping a card copies it, and each card has a share button. Items can be pinned.
+- **The app:** one screen of cards. Settings, Paste and a menu with Clear History at the top; Search at the bottom. Tapping a card copies it, and each card has a share button. Items can be pinned.
 - **Settings:** delete items after 15 minutes, 1 hour, 1 day or never; accent color; about.
 - **Simple on purpose:** no database, no dependencies, no network, no account.
 
@@ -75,16 +75,17 @@ Retention (D5) and accent color, through `@AppStorage(store: UserDefaults(suiteN
 
 ## D6. Copying and pasting inside the app
 
-- **Paste:** SwiftUI's `PasteButton` (text, URLs and images). It's the system button, so iOS doesn't show the "Allow Paste" alert. **The app never reads the clipboard on its own** (that would bring the alert up on every launch).
+- **Paste:** the system paste control (text, URLs and images), so iOS doesn't show the "Allow Paste" alert. It's UIKit's `UIPasteControl` rather than SwiftUI's `PasteButton`, which always draws a filled background: the UIKit one takes a background close to the bar's, so only its icon shows, in the accent color. iOS keeps it opaque and fixes its colors once made, so a new accent or appearance makes a new control. **The app never reads the clipboard on its own** (that would bring the alert up on every launch).
 - **Tap a card = copy.** Haptic feedback plus a short "Copied" message on glass. Images are copied with their original bytes and type (`UIPasteboard.setItems`).
 - **One visible button per card: Share** (`ShareLink`). A second "copy" button would duplicate the tap. A context menu (long press) offers Copy, Share, Pin or Unpin, and Delete; swipe to delete.
-- **Clear** asks for confirmation (`confirmationDialog`, anchored to its button) and keeps pinned items.
+- **Clear History** lives in the "…" menu: it's rare and destructive, so it's one tap away, behind the menu. It asks for confirmation with the count ("23 items will be deleted. Pinned items stay.") and keeps pinned items.
 - **Accessibility:** each card is one button ("Copy: <preview>") with Pin and Delete as accessibility actions; Share stays its own button, since an accessibility action can't present the share sheet.
 
 ## D7. UI
 
-- **One screen:** `NavigationStack` with a list of cards. Toolbar: Settings (gear) on the left; Clear and Paste on the right.
+- **One screen:** `NavigationStack` with a list of cards. Top bar: Settings (gear) on the left; Paste and a "…" menu with Clear History on the right. Bottom bar: Search on the right, within the thumb's reach. The "Copied" message sits above the bottom bar.
 - **Cards:** text shows up to 6 lines; images as a thumbnail with the card's width; the relative date ("5 min ago") in secondary text; a pin mark on pinned items.
+- **Search:** text only, from a search button at the bottom that opens the field (`searchable`, minimized). Every word of the query must appear, in any order, ignoring case and accents (`localizedStandardContains`): "robotica asimov" finds "La primera ley de la robótica por Isaac Asimov". No index: the texts are read from their files on each search, which is fast enough for a few hundred items (`ponytail:` in `ClipboardView`).
 - **Empty state:** `ContentUnavailableView` saying how to add items ("Share text or an image to Capere, or paste it here"). It's the only onboarding.
 - **Liquid Glass:** system components only (toolbar, buttons, sheets), so the glass comes for free. **No `glassEffect` on the cards:** Apple keeps glass for the control layer, and content goes underneath.
 - **Settings** (sheet), in this order: Clipboard (*Delete Items After*, a menu picker), Appearance (accent color: a palette of 8 presets, saved by name, not a free `ColorPicker`), About (version, source code, MIT license, credits).
@@ -118,5 +119,6 @@ Not commitments. Each one starts with a proposal.
 
 - **Save the clipboard with one gesture (the closest to Android).** An App Intent, "Save to Capere", that takes text or an image. A Shortcut (*Get Clipboard → Save to Capere*) runs it from Back Tap, the Action button or a Control Center control. Open questions: whether the intent can run without opening the app, and whether Shortcuts shows the paste alert.
 - **A widget** with the latest items; tapping one copies it (an interactive widget with an App Intent).
-- **Search,** if the list ever gets long (with *Never*).
+- **Undo after deleting:** a few seconds' "Undo" message after a swipe or Clear History. It needs the delete held back (or a copy kept) with the item's date and pinned state; most useful for Clear History.
+- **Select several items** ("Select" in the "…" menu) to delete or pin them at once.
 - **iCloud sync** between devices. Universal Clipboard already covers copying between one person's devices.

@@ -6,19 +6,24 @@ import UniformTypeIdentifiers
 /// The one screen (plan D6, D7): the saved items as cards, newest first, pinned on top. Tap a card to copy it.
 struct ClipboardView: View {
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var colorScheme
     @AppStorage(Retention.key, store: AppGroup.defaults) private var retention = Retention.default
+    @AppStorage(Accent.key, store: AppGroup.defaults) private var accent = Accent.default
     @State private var items: [Item] = []
     @State private var copies = 0
     @State private var showsCopied = false
     @State private var confirmsClear = false
     @State private var showsSettings = false
+    @State private var query = ""
     private let store = Store.shared()
 
     var body: some View {
         NavigationStack {
             // Every minute: expired items leave the list while it's open, and relative dates stay current (plan D5).
             TimelineView(.everyMinute) { timeline in
-                let visible = items.filter { !retention.hasExpired($0, now: timeline.date) }
+                // ponytail: search reads every text file on each keystroke; fine for a few hundred items up to 1 MB
+                // each. Upgrade path: cache the texts with the list.
+                let visible = items.filter { !retention.hasExpired($0, now: timeline.date) && $0.matches(query) }
                 List(visible) { item in
                     ItemCard(item: item, now: timeline.date) {
                         copy(item)
@@ -29,45 +34,58 @@ struct ClipboardView: View {
                     }
                 }
                 .overlay {
-                    if visible.isEmpty {
+                    if visible.isEmpty && !query.isEmpty {
+                        ContentUnavailableView.search(text: query)
+                    } else if visible.isEmpty {
                         ContentUnavailableView(
                             "No Items", systemImage: "doc.on.clipboard",
                             description: Text("Share text or an image to Capere, or paste it here."))
                     }
                 }
+                // Inside the safe area, so it sits above the bottom toolbar.
+                .overlay(alignment: .bottom) {
+                    if showsCopied {
+                        Label("Copied", systemImage: "checkmark")
+                            .font(.subheadline.weight(.semibold))
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 12)
+                            .glassEffect()
+                            .padding(.bottom, 16)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+                }
             }
             .navigationTitle("Capere")
+            // Text only (plan D7): a search button that opens the field.
+            .searchable(text: $query, prompt: "Search Text")
+            .searchToolbarBehavior(.minimize)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Settings", systemImage: "gear") { showsSettings = true }
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button("Clear", systemImage: "trash") { confirmsClear = true }
-                        .disabled(!items.contains { !$0.isPinned })
-                        // On the button, so the popover points at it, not at the list.
-                        .confirmationDialog(
-                            "Clear the clipboard?", isPresented: $confirmsClear, titleVisibility: .visible
-                        ) {
-                            Button("Clear", role: .destructive) { change { $0.clear() } }
-                        } message: {
-                            Text("Pinned items stay.")
-                        }
-                    PasteButton(supportedContentTypes: [.plainText, .image, .url], payloadAction: paste)
-                        .labelStyle(.iconOnly)
+                    // Its colors are fixed once made: a new accent or appearance makes a new control.
+                    PasteControl(
+                        color: UIColor(accent.color), style: colorScheme == .dark ? .dark : .light, paste: paste
+                    )
+                    .id("\(accent)-\(colorScheme)")
+                    // Clear History is rare and destructive: one tap away, in the menu.
+                    Menu("More", systemImage: "ellipsis") {
+                        Button("Clear History…", systemImage: "trash", role: .destructive) { confirmsClear = true }
+                            .disabled(clearable == 0)
+                    }
+                    // On the menu, so the popover points at it, not at the list.
+                    .confirmationDialog("Clear History?", isPresented: $confirmsClear, titleVisibility: .visible) {
+                        Button("Clear History", role: .destructive) { change { $0.clear() } }
+                    } message: {
+                        Text("\(clearable) items will be deleted. Pinned items stay.")
+                    }
                 }
+                // Search at the bottom right, within the thumb's reach.
+                ToolbarSpacer(.flexible, placement: .bottomBar)
+                DefaultToolbarItem(kind: .search, placement: .bottomBar)
             }
             .sheet(isPresented: $showsSettings) { SettingsView() }
-        }
-        .overlay(alignment: .bottom) {
-            if showsCopied {
-                Label("Copied", systemImage: "checkmark")
-                    .font(.subheadline.weight(.semibold))
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 12)
-                    .glassEffect()
-                    .padding(.bottom, 32)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
         }
         .animation(.default, value: showsCopied)
         .sensoryFeedback(.success, trigger: copies)
@@ -83,6 +101,11 @@ struct ClipboardView: View {
             if scenePhase == .active { reload() }
         }
         .onChange(of: retention) { reload() }
+    }
+
+    /// The items Clear deletes: unpinned and still shown.
+    private var clearable: Int {
+        items.count { !$0.isPinned && !retention.hasExpired($0, now: .now) }
     }
 
     private func reload() {
@@ -232,5 +255,46 @@ private struct Thumbnail: View {
             kCGImageSourceThumbnailMaxPixelSize: 1200,
         ]
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary).map { UIImage(cgImage: $0) }
+    }
+}
+
+/// SwiftUI's `PasteButton` always draws a filled background; UIKit's paste control is the same system button (no paste
+/// alert, plan D6) and lets the background go, so it looks like the toolbar's other icons: the accent color only.
+private struct PasteControl: UIViewRepresentable {
+    let color: UIColor
+    let style: UIUserInterfaceStyle
+    let paste: ([NSItemProvider]) -> Void
+
+    func makeCoordinator() -> Target { Target() }
+
+    func makeUIView(context: Context) -> UIPasteControl {
+        let configuration = UIPasteControl.Configuration()
+        configuration.displayMode = .iconOnly
+        // iOS keeps a paste control opaque (a clear background turns black) and doesn't adapt its colors to dark mode,
+        // so it takes a color close to the bar's, resolved for the current appearance.
+        configuration.baseBackgroundColor = .secondarySystemBackground.resolvedColor(
+            with: UITraitCollection(userInterfaceStyle: style))
+        configuration.cornerStyle = .capsule
+        configuration.baseForegroundColor = color
+        let control = UIPasteControl(configuration: configuration)
+        control.target = context.coordinator
+        return control
+    }
+
+    func updateUIView(_ control: UIPasteControl, context: Context) {
+        context.coordinator.paste = paste
+    }
+
+    /// What the control pastes into: the types it accepts and what to do with them.
+    final class Target: UIResponder {
+        var paste: ([NSItemProvider]) -> Void = { _ in }
+
+        override init() {
+            super.init()
+            pasteConfiguration = UIPasteConfiguration(
+                acceptableTypeIdentifiers: [UTType.plainText, .image, .url].map(\.identifier))
+        }
+
+        override func paste(itemProviders: [NSItemProvider]) { paste(itemProviders) }
     }
 }

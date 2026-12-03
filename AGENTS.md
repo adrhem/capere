@@ -79,7 +79,7 @@ Every simulator target accepts `SIM="<device name>"` (default `iPhone 18 Pro`). 
 - No mocking frameworks. To fake a dependency, implement its protocol in the test target.
 - **No dependencies.** Adding one is a decision: it goes in the Decision log, must be MIT/BSD/Apache-compatible, is pinned with `exact:` in `Package.swift`, and is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), as is any third-party asset (the icon's glyph and font).
 - **The on-disk layout is a contract** (plan D3): an update must read what the previous version wrote. A change ships with a one-time move at launch.
-- The app never reads the clipboard on its own; only `PasteButton` does (plan D6).
+- The app never reads the clipboard on its own; only the system paste control does (`UIPasteControl`, plan D6).
 - Never commit real clipboard content. Test data is generated in the tests.
 - `ponytail:` comments mark deliberate simplifications with a known ceiling and an upgrade path.
 
@@ -100,7 +100,7 @@ Every simulator target accepts `SIM="<device name>"` (default `iPhone 18 Pro`). 
 - **Glass is for controls, not content:** the toolbar, buttons and sheets get Liquid Glass from the system components; cards never use `glassEffect`.
 - **Secondary controls are icon-only** (SF Symbols), always with an `accessibilityLabel`; state toggles (Pin) also carry an `accessibilityValue`.
 - **Active state** = the accent color; **inactive** = `.secondary`.
-- **System components first:** `PasteButton`, `ShareLink`, `.contextMenu`, `.swipeActions`, `.confirmationDialog`, `.sheet`, `ContentUnavailableView`.
+- **System components first:** `UIPasteControl` (`PasteButton` can't drop its filled background), `ShareLink`, `.contextMenu`, `.swipeActions`, `.confirmationDialog`, `.sheet`, `ContentUnavailableView`.
 - **Each card is a button that copies** ("Copy: <preview>"), with Pin and Delete as accessibility actions; Share stays its own button, since an accessibility action can't present the share sheet.
 
 ## Decision log
@@ -112,7 +112,7 @@ Every simulator target accepts `SIM="<device name>"` (default `iPhone 18 Pro`). 
 | D3 | One file per item in the App Group container, named by its SHA-256, ordered by modification date; pinned items in their own folder; no database | Approved | No schema or cross-process sync to maintain; duplicates move to the top for free; every save is one atomic write (plan D3). |
 | D4 | Preferences (retention, accent color) in App Group `UserDefaults` | Approved | The extension reads them too; they are preferences, not data. |
 | D5 | Auto-delete unpinned items by age: 15 min, 1 h, 1 day or Never (default Never); pruned when the app becomes active and on every save | Approved | Per item, as Android does; no background task, so an expired item can stay on disk until the next run, but is never shown (plan D5). |
-| D6 | `PasteButton` to paste, never an automatic clipboard read; tap a card to copy, Share as its one visible button; Clear keeps pinned items | Approved | No "Allow Paste" alert; one obvious action per card (plan D6). |
-| D7 | One screen of cards, Settings as a sheet; system components only; String Catalog in English and Spanish | Approved | Liquid Glass comes from the system; glass stays on the control layer (plan D7). |
+| D6 | The system paste control to paste, never an automatic clipboard read; tap a card to copy, Share as its one visible button; Clear History, in a menu, keeps pinned items | Approved | No "Allow Paste" alert; one obvious action per card (plan D6). |
+| D7 | One screen of cards with text search (every word, any order, ignoring accents), Settings as a sheet; system components only; String Catalog in English and Spanish | Approved | Liquid Glass comes from the system; glass stays on the control layer (plan D7). |
 | D8 | XcodeGen; app + action and share extensions; one local package `CapereKit`; App Group derived from the bundle ID; no dependencies | Approved | CLI workflow without the Xcode GUI; the logic tests with `swift test`; a contributor changes only their bundle ID (plan D8). |
 | D9 | No network or analytics; privacy manifests for the required-reason APIs; no non-exempt encryption | Approved | Nothing leaves the device; App Store and TestFlight requirements (plan D9). |

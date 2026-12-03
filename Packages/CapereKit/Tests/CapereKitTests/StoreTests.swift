@@ -159,6 +159,19 @@ final class StoreTests {
         #expect(store.items(now: minutes(1), retention: .never).count == 1)
     }
 
+    @Test func searchFindsEveryWordInAnyOrderIgnoringCaseAndAccents() throws {
+        let item = try store.save(text: "La primera ley de la robótica por Isaac Asimov.", now: start)
+        #expect(item.matches("robotica asimov"))
+        #expect(item.matches("ASIMOV  Robótica"))
+        #expect(item.matches("isaac"))
+        #expect(!item.matches("robotica tolkien"))
+        #expect(item.matches(" "))
+
+        let image = try store.save(imageData: Self.png(), now: start)
+        #expect(!image.matches("png"))
+        #expect(image.matches(""))
+    }
+
     @Test func retentionReadsItsSavedValue() throws {
         let defaults = try #require(UserDefaults(suiteName: "CapereKitTests-\(UUID())"))
         #expect(Retention(from: defaults) == .never)

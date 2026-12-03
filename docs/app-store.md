@@ -1,6 +1,6 @@
-# App Store listing (draft)
+# App Store listing
 
-Text for App Store Connect, kept here so it's reviewed like code.
+Text for App Store Connect and the release checklist, kept here so they are reviewed like code.
 
 ## Name and subtitle
 
@@ -41,10 +41,24 @@ Código abierto con licencia MIT.
 - **en:** clipboard,history,copy,paste,pasteboard,snippets,notes,save,text,images
 - **es:** portapapeles,historial,copiar,pegar,guardar,texto,imágenes,notas
 
+## App information
+
+- **Category:** Productivity; secondary: Utilities.
+- **Support URL:** https://github.com/adrhem/capere/issues
+- **Privacy policy URL:** https://adrhem.github.io/capere/privacy (GitHub Pages serves `docs/` from `main`)
+- **Copyright:** 2026 Adrián Hernández
+- **Age rating:** every questionnaire answer is No or None.
+- **Content rights:** no third-party content.
+- **Price:** free, in every country.
+
 ## Privacy
 
 - **Privacy label:** Data Not Collected.
-- **Privacy policy URL:** the README's *Principles* section on GitHub, or a short page stating that the app collects nothing.
+- **Export compliance:** answered by `ITSAppUsesNonExemptEncryption = NO` in every target's Info.plist.
+
+## Screenshots
+
+6.9-inch (1320 × 2868), from the `iPhone 18 Pro Max` simulator; App Store Connect scales them down for smaller iPhones. Show the list, search, the share sheet with Capere, Settings, and dark mode. Use text written for the screenshots, not quotes from published works.
 
 ## App Review notes
 
@@ -57,3 +71,16 @@ To try it:
 4. In Capere, the Paste button (top right) adds what's on the clipboard. It's the system paste control, so there's no paste alert; the app never reads the clipboard on its own.
 
 No account, no network access, no in-app purchases.
+
+## Release checklist
+
+For the maintainer; `make archive` and `make upload` sign with the Xcode account's team.
+
+1. Bump `MARKETING_VERSION` in [Config/Shared.xcconfig](../Config/Shared.xcconfig) in a pull request. The build number needs no bump: App Store Connect raises it on every upload ([Config/ExportOptions.plist](../Config/ExportOptions.plist)).
+2. `make check`, then `make device` and try every share sheet entry, Paste, copy, search, pin and delete on an iPhone.
+3. First release only: in App Store Connect, *Apps > + > New App*: iOS, name "Capere", primary language English (U.S.), the app's bundle ID, SKU `capere`. Fill *App Information*, *Pricing and Availability* and *App Privacy* from this file, and add the Spanish (Mexico) localization. `make upload` fails until the app exists.
+4. `make upload`, then wait for the build to finish processing (App Store Connect sends an email).
+5. Optional: test the build through TestFlight. Internal testers (members of the team) get it without review.
+6. On the version page: screenshots, description, keywords, support URL, copyright, *What's New* (from the second version on), the build, the App Review notes above and a contact. Choose a manual release.
+7. *Add for Review*, then *Submit for Review*.
+8. Once approved: release it, tag the merged commit (`git tag v1.0.0`, `git push origin v1.0.0`) and link the App Store page from the README.

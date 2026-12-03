@@ -44,7 +44,7 @@ CapereShare/             # share extension ("Capere" in the app row): the same S
 Packages/CapereKit/      # local SPM package, one module
   Sources/CapereKit      # item model, file store, retention. Foundation, CryptoKit, ImageIO, UniformTypeIdentifiers; UIKit to read item providers.
   Tests/CapereKitTests
-docs/
+docs/                    # served by GitHub Pages; privacy.md is the App Store privacy policy, keep its path
 ```
 
 Every target depends on `CapereKit`. Logic that matters belongs in `CapereKit`, never in a target: the targets stay thin, and the package tests on macOS with no simulator. Reading an `NSItemProvider` needs UIKit, so that file (`Store+ItemProvider.swift`) is iOS-only and tests on the simulator (`make test-sim`).

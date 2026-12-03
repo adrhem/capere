@@ -16,6 +16,16 @@ public struct Item: Identifiable, Hashable, Sendable {
     public var type: UTType { UTType(filenameExtension: url.pathExtension) ?? .data }
 
     public func text() -> String? { isText ? try? String(contentsOf: url, encoding: .utf8) : nil }
+
+    /// Search (plan D7): text that holds every word of the query, in any order, ignoring case and accents, so "robotica
+    /// asimov" finds "La primera ley de la robótica por Isaac Asimov". Images never match a query; an empty one matches
+    /// everything.
+    public func matches(_ query: String) -> Bool {
+        let words = query.split(whereSeparator: \.isWhitespace)
+        guard !words.isEmpty else { return true }
+        guard let text = text() else { return false }
+        return words.allSatisfy { text.localizedStandardContains($0) }
+    }
 }
 
 /// The clipboard history on disk (plan D3): `Items/<sha256>.<ext>` and `Pinned/<sha256>.<ext>` under `root`, ordered by

@@ -12,7 +12,7 @@ Reference toolchain: Xcode 27.2, Swift 6.4, iOS 27.2.
 - **How things get in:** iOS doesn't let an app watch the clipboard or add itself to the text selection menu. That leaves two ways in:
   1. **The share sheet:** select text or an image → *Share* → *Capere* in the app row, or *Save to Capere* in the actions list (D2).
   2. **Paste inside the app:** copy as usual, open Capere, tap Paste (D6).
-- **The app:** one screen. Paste, Clear and Settings in the toolbar; cards below. Tapping a card copies it, and each card has a share button. Items can be pinned.
+- **The app:** one screen. Search, Paste, Clear and Settings in the toolbar; cards below. Tapping a card copies it, and each card has a share button. Items can be pinned.
 - **Settings:** delete items after 15 minutes, 1 hour, 1 day or never; accent color; about.
 - **Simple on purpose:** no database, no dependencies, no network, no account.
 
@@ -83,8 +83,9 @@ Retention (D5) and accent color, through `@AppStorage(store: UserDefaults(suiteN
 
 ## D7. UI
 
-- **One screen:** `NavigationStack` with a list of cards. Toolbar: Settings (gear) on the left; Clear and Paste on the right.
+- **One screen:** `NavigationStack` with a list of cards. Toolbar: Settings (gear) on the left; Search, Clear and Paste on the right.
 - **Cards:** text shows up to 6 lines; images as a thumbnail with the card's width; the relative date ("5 min ago") in secondary text; a pin mark on pinned items.
+- **Search:** text only, from a search button next to Clear and Paste that opens the field (`searchable`, minimized). Every word of the query must appear, in any order, ignoring case and accents (`localizedStandardContains`): "robotica asimov" finds "La primera ley de la robótica por Isaac Asimov". No index: the texts are read from their files on each search, which is fast enough for a few hundred items (`ponytail:` in `ClipboardView`).
 - **Empty state:** `ContentUnavailableView` saying how to add items ("Share text or an image to Capere, or paste it here"). It's the only onboarding.
 - **Liquid Glass:** system components only (toolbar, buttons, sheets), so the glass comes for free. **No `glassEffect` on the cards:** Apple keeps glass for the control layer, and content goes underneath.
 - **Settings** (sheet), in this order: Clipboard (*Delete Items After*, a menu picker), Appearance (accent color: a palette of 8 presets, saved by name, not a free `ColorPicker`), About (version, source code, MIT license, credits).
@@ -118,5 +119,4 @@ Not commitments. Each one starts with a proposal.
 
 - **Save the clipboard with one gesture (the closest to Android).** An App Intent, "Save to Capere", that takes text or an image. A Shortcut (*Get Clipboard → Save to Capere*) runs it from Back Tap, the Action button or a Control Center control. Open questions: whether the intent can run without opening the app, and whether Shortcuts shows the paste alert.
 - **A widget** with the latest items; tapping one copies it (an interactive widget with an App Intent).
-- **Search,** if the list ever gets long (with *Never*).
 - **iCloud sync** between devices. Universal Clipboard already covers copying between one person's devices.

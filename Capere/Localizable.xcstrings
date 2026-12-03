@@ -310,6 +310,16 @@
         }
       }
     },
+    "Search Text": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar texto"
+          }
+        }
+      }
+    },
     "Settings": {
       "localizations": {
         "es": {

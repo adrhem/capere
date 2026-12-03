@@ -12,13 +12,16 @@ struct ClipboardView: View {
     @State private var showsCopied = false
     @State private var confirmsClear = false
     @State private var showsSettings = false
+    @State private var query = ""
     private let store = Store.shared()
 
     var body: some View {
         NavigationStack {
             // Every minute: expired items leave the list while it's open, and relative dates stay current (plan D5).
             TimelineView(.everyMinute) { timeline in
-                let visible = items.filter { !retention.hasExpired($0, now: timeline.date) }
+                // ponytail: search reads every text file on each keystroke; fine for a few hundred items up to 1 MB
+                // each. Upgrade path: cache the texts with the list.
+                let visible = items.filter { !retention.hasExpired($0, now: timeline.date) && $0.matches(query) }
                 List(visible) { item in
                     ItemCard(item: item, now: timeline.date) {
                         copy(item)
@@ -29,7 +32,9 @@ struct ClipboardView: View {
                     }
                 }
                 .overlay {
-                    if visible.isEmpty {
+                    if visible.isEmpty && !query.isEmpty {
+                        ContentUnavailableView.search(text: query)
+                    } else if visible.isEmpty {
                         ContentUnavailableView(
                             "No Items", systemImage: "doc.on.clipboard",
                             description: Text("Share text or an image to Capere, or paste it here."))
@@ -37,10 +42,15 @@ struct ClipboardView: View {
                 }
             }
             .navigationTitle("Capere")
+            // Text only (plan D7): a search button that opens the field.
+            .searchable(text: $query, prompt: "Search Text")
+            .searchToolbarBehavior(.minimize)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Settings", systemImage: "gear") { showsSettings = true }
                 }
+                // At the title's height, not at the bottom as iOS places it by default.
+                DefaultToolbarItem(kind: .search, placement: .topBarTrailing)
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button("Clear", systemImage: "trash") { confirmsClear = true }
                         .disabled(!items.contains { !$0.isPinned })

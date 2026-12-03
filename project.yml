@@ -45,7 +45,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
     dependencies:
       - target: CapereAction
-      - target: CapereActionUI
+      - target: CapereShare
       - package: CapereKit
 
   CapereAction:
@@ -81,33 +81,35 @@ targets:
     dependencies:
       - package: CapereKit
 
-  # Phase 1 spike only (plan D2): the same save as CapereAction, with a checkmark. Deleted with the losing variant.
-  CapereActionUI:
+  # Phase 1 spike (plan D2): Capere in the share sheet's app row, the same save as CapereAction with a checkmark.
+  # The spike decides whether it ships next to the action, replaces it or is deleted.
+  CapereShare:
     type: app-extension
     platform: iOS
     sources:
-      - CapereActionUI
+      - CapereShare
       - CapereAction/SpikeSaver.swift
     configFiles:
       Debug: Config/Shared.xcconfig
       Release: Config/Shared.xcconfig
     settings:
-      PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_IDENTIFIER).actionui
+      PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_IDENTIFIER).share
     entitlements:
-      path: CapereActionUI/CapereActionUI.entitlements
+      path: CapereShare/CapereShare.entitlements
       properties:
         com.apple.security.application-groups: [$(APP_GROUP)]
     info:
-      path: CapereActionUI/Info.plist
+      path: CapereShare/Info.plist
       properties:
-        CFBundleDisplayName: Save to Capere ✓
+        CFBundleDisplayName: Capere
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         AppGroup: $(APP_GROUP)
         ITSAppUsesNonExemptEncryption: false
         NSExtension:
-          NSExtensionPointIdentifier: com.apple.ui-services
-          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ActionViewController
+          # A share extension: an icon in the app row, next to Messages and Mail.
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
           NSExtensionAttributes:
             NSExtensionActivationRule:
               NSExtensionActivationSupportsText: true

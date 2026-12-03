@@ -36,6 +36,9 @@ Liquid Glass needs iOS 26 or later; iOS 27 is the current system and the referen
 - **Activation rule:** text, a web URL (saved as text) and up to 20 images. Anything else (PDFs, videos, contacts) doesn't offer the action.
 - **Images go in as files:** `loadFileRepresentation` copies the bytes and never decodes them. Extensions have a tight memory limit (~120 MB), and a decoded 48 MP photo would exceed it. When an app hands over only an in-memory image (no file), it's encoded as PNG.
 - **Feedback:** with UI, a checkmark that closes itself; without UI, the sheet just closes. The spike picks one (Phase 1).
+- **An app can ship both.** The spike tries the action and a share extension side by side; it decides whether the share extension ships too (an icon in the app row), replaces the action, or goes.
+- **Text comes in different classes:** some apps register `public.plain-text` as data or an attributed string, and asking for a `String` fails. The extension tries each in turn.
+- **Some apps offer only `public.image`** (no concrete format, no file extension): the file is named after the format ImageIO finds in its bytes.
 
 **Spike (Phase 1). The extension passes if:**
 1. It shows up and saves from Safari (selected text, a page URL), Notes, Photos (one and several photos), Messages and at least two third-party chat apps.
@@ -126,10 +129,11 @@ Ordered by dependency. Every step ends with something verifiable and a proposed 
 - **Verify:** `make check` passes; `make run` opens the app on the simulator.
 
 ### Phase 1: Extension spike (D2)
-- [x] Two action extensions with the same save, side by side in the share sheet: "Save to Capere" (no UI) and "Save to Capere ✓" (a checkmark, spike-only target `CapereActionUI`). They write whatever they receive to `Spike/` in the App Group container, and log the types each attachment offers, the time and the memory left.
+- [x] Two extensions with the same save: the "Save to Capere" action (no UI) and a "Capere" share extension in the app row (a checkmark, target `CapereShare`). They write whatever they receive to `Spike/` in the App Group container, and log the types each attachment offers, the time and the memory left.
+- [x] First device run: text failed to load ("could not coerce to NSString") and images from apps that offer only `public.image` saved without an extension. Both fixed (D2).
 - [x] A debug screen in the app that lists it, shows the log and copies an item back (the original bytes; or the original plus a JPEG).
-- [ ] Check D2's criteria 1–3 on a device (the simulator has no chat apps and no 48 MP photos); delete the losing variant.
-- **Verify:** results written into D2 and D6; UI or no UI decided.
+- [ ] Check D2's criteria 1–3 on a device (the simulator has no chat apps and no 48 MP photos); delete what doesn't ship.
+- **Verify:** results written into D2 and D6; action, share extension or both decided.
 
 ### Phase 2: The store (CapereKit)
 - [ ] Save text and image (atomically, named by SHA-256), a re-save moves the item to the top, list pinned first then newest first, pin and unpin, delete one, clear (pinned kept), prune by age with the clock injected (pinned kept).

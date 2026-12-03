@@ -12,7 +12,7 @@ XCODEBUILD = $(XCODEBUILD_BASE) -destination 'platform=iOS Simulator,name=$(SIM)
 APP = build/Build/Products/Debug-iphonesimulator/Capere.app
 DEVICE_APP = build/Build/Products/Debug-iphoneos/Capere.app
 BUNDLE_ID = /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier'
-SOURCES = Capere CapereAction CapereActionUI Packages/CapereKit
+SOURCES = Capere CapereAction CapereShare Packages/CapereKit
 
 .DEFAULT_GOAL := help
 .PHONY: help generate test build test-sim run device hooks format lint check lsp clean

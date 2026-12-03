@@ -1,9 +1,10 @@
 import SwiftUI
 import UIKit
 
-/// Phase 1 spike (plan D2): "Save to Capere ✓", the same save as "Save to Capere" with a checkmark that closes itself.
-/// Throwaway: the variant that loses the comparison is deleted at the end of the phase.
-final class ActionViewController: UIViewController {
+/// Phase 1 spike (plan D2): Capere in the share sheet's app row (a share extension), the same save as the "Save to Capere"
+/// action, with a checkmark that closes itself.
+/// The end of Phase 1 decides whether it ships next to the action, replaces it or is deleted.
+final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         let items = extensionContext?.inputItems as? [NSExtensionItem] ?? []

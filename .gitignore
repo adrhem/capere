@@ -7,8 +7,8 @@ Capere/Info.plist
 Capere/Capere.entitlements
 CapereAction/Info.plist
 CapereAction/CapereAction.entitlements
-CapereActionUI/Info.plist
-CapereActionUI/CapereActionUI.entitlements
+CapereShare/Info.plist
+CapereShare/CapereShare.entitlements
 buildServer.json
 Config/Local.xcconfig
 xcuserdata/

@@ -155,7 +155,7 @@ Ordered by dependency. Every step ends with something verifiable and a proposed 
 - [x] `PrivacyInfo.xcprivacy` (D9, `Config/`, copied into every target), CI (`make check` on every push to `main` and every pull request, on GitHub's `xcode-27` runner).
 - [x] `make archive` and `make upload` (an App Store build through `xcodebuild -exportArchive`, `Config/ExportOptions.plist`; App Store Connect manages the build number).
 - [ ] The app record in App Store Connect, then the first TestFlight build (needs the icon).
-- [ ] App Store listing: screenshots, description, privacy label, and App Review notes explaining how to reach *Save to Capere* (the action starts under *More*).
+- [ ] App Store listing: screenshots, description, privacy label, and App Review notes explaining how to reach *Save to Capere* (the action starts under *More*). Draft text in [app-store.md](app-store.md).
 - **Verify:** a TestFlight build installs and saves from the share sheet; the App Store submission is accepted.
 
 ### Optional (unscheduled)

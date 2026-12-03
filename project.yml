@@ -90,8 +90,7 @@ targets:
     dependencies:
       - package: CapereKit
 
-  # Phase 1 spike (plan D2): Capere in the share sheet's app row, the same save as CapereAction with a checkmark.
-  # The spike decides whether it ships next to the action, replaces it or is deleted.
+  # Capere in the share sheet's app row (plan D2): the same save as CapereAction, with a checkmark.
   CapereShare:
     type: app-extension
     platform: iOS

@@ -1,6 +1,6 @@
 # App Store listing (draft)
 
-Text for App Store Connect, kept here so it's reviewed like code. Plan Phase 5.
+Text for App Store Connect, kept here so it's reviewed like code.
 
 ## Name and subtitle
 

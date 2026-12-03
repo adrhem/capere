@@ -1,9 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// Phase 1 spike (plan D2): Capere in the share sheet's app row (a share extension), the same save as the "Save to Capere"
-/// action, with a checkmark that closes itself.
-/// The end of Phase 1 decides whether it ships next to the action, replaces it or is deleted.
+/// Capere in the share sheet's app row (plan D2): the same save as the "Save to Capere" action, with a checkmark that
+/// closes itself.
 final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()

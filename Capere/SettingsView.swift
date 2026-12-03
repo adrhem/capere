@@ -97,7 +97,7 @@ extension Retention {
 }
 
 #if DEBUG
-    /// Phase 1 spike (plan D2): what the extensions logged on each save. Debug builds only.
+    /// What the extensions logged on each save (types, sizes, timing; never the content). Debug builds only.
     private struct ExtensionLogView: View {
         @State private var log = ""
         // Written by DebugLog in CapereAction/Saver.swift.

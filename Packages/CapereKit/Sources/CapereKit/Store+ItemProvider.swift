@@ -10,7 +10,7 @@
         /// can't read are decoded; a camera photo comes as a file and is never decoded. Upgrade path: downsample instead.
         static let maxDecodedPixels: CGFloat = 16_000_000
 
-        /// Saves what an item provider holds, from the share sheet or `PasteButton` (plan D2, D6): an image, text, or a web
+        /// Saves what an item provider holds, from the share sheet or the paste control (plan D2, D6): an image, text, or a web
         /// URL as text. Nil when it holds none of them.
         nonisolated(nonsending) public func save(_ provider: NSItemProvider, now: Date) async throws -> Item? {
             let types = provider.registeredTypeIdentifiers.compactMap { UTType($0) }

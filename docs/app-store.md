@@ -54,6 +54,6 @@ To try it:
 1. In Safari, select some text and tap Share. Choose "Capere" in the app row, or scroll down to "Save to Capere" (the first time it may be under More / Edit Actions).
 2. Open Capere: the text is there. Tap the card to copy it.
 3. In Photos, share a photo the same way; it appears in Capere as an image card.
-4. In Capere, the Paste button (top right) adds what's on the clipboard. It's the system PasteButton, so there's no paste alert; the app never reads the clipboard on its own.
+4. In Capere, the Paste button (top right) adds what's on the clipboard. It's the system paste control, so there's no paste alert; the app never reads the clipboard on its own.
 
 No account, no network access, no in-app purchases.

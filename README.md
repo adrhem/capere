@@ -27,7 +27,7 @@ Capere shows what you saved as a list of cards, newest first. Tap a card to copy
 
 ## Requirements
 
-- iOS 27 or later
+- An iPhone with iOS 27 or later (iPad isn't supported)
 - Xcode 27 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 
 ## Building

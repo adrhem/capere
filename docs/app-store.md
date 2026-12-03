@@ -45,7 +45,7 @@ Código abierto con licencia MIT.
 
 - **Category:** Productivity; secondary: Utilities.
 - **Support URL:** https://github.com/adrhem/capere/issues
-- **Privacy policy URL:** https://github.com/adrhem/capere/blob/main/PRIVACY.md
+- **Privacy policy URL:** https://adrhem.github.io/capere/privacy (GitHub Pages serves `docs/` from `main`)
 - **Copyright:** 2026 Adrián Hernández
 - **Age rating:** every questionnaire answer is No or None.
 - **Content rights:** no third-party content.

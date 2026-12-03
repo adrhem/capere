@@ -22,7 +22,7 @@ Capere shows what you saved as a list of cards, newest first. Tap a card to copy
 ## Principles
 
 - Native frameworks only: SwiftUI, Liquid Glass, the share sheet. No dependencies.
-- Private by design: no network, no analytics, no account. Everything stays on your iPhone, and Capere never reads the clipboard unless you tap Paste. See the [privacy policy](PRIVACY.md).
+- Private by design: no network, no analytics, no account. Everything stays on your iPhone, and Capere never reads the clipboard unless you tap Paste. See the [privacy policy](docs/privacy.md).
 - One screen, simple on purpose.
 
 ## Requirements

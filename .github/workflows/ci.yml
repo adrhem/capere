@@ -1,0 +1,20 @@
+# Runs `make check` (lint, tests on macOS and on the simulator) on every push to main and every pull request (plan D8).
+# Free for public repositories, macOS runners included.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # GitHub's Xcode 27 image (macOS 27, arm64).
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew install xcodegen
+      - run: make check

@@ -73,7 +73,7 @@ struct DebugLog {
         }
     #else
         init(count: Int) {}
-        func add(_: NSItemProvider, _: Result<Item?, any Error>, since: ContinuousClock.Instant) {}
+        mutating func add(_: NSItemProvider, _: Result<Item?, any Error>, since: ContinuousClock.Instant) {}
         func write(to: Store) {}
     #endif
 }

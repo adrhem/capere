@@ -27,6 +27,8 @@ targets:
     sources:
       - path: Capere
         excludes: [buildServer.json] # local SourceKit-LSP config, see README
+      - path: Config/PrivacyInfo.xcprivacy # plan D9
+        buildPhase: resources
     # Bundle IDs, App Group and versions live in the xcconfig; Local.xcconfig (optional) adds the team.
     configFiles:
       Debug: Config/Shared.xcconfig
@@ -55,7 +57,10 @@ targets:
   CapereAction:
     type: app-extension
     platform: iOS
-    sources: [CapereAction]
+    sources:
+      - CapereAction
+      - path: Config/PrivacyInfo.xcprivacy # plan D9
+        buildPhase: resources
     configFiles:
       Debug: Config/Shared.xcconfig
       Release: Config/Shared.xcconfig
@@ -94,6 +99,8 @@ targets:
       - CapereShare
       - CapereAction/Saver.swift
       - Capere/Accent.swift
+      - path: Config/PrivacyInfo.xcprivacy # plan D9
+        buildPhase: resources
     configFiles:
       Debug: Config/Shared.xcconfig
       Release: Config/Shared.xcconfig

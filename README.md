@@ -4,7 +4,7 @@ A clipboard history for iOS. Save text and images from anywhere, and copy them a
 
 *Capere* is Latin for "to take".
 
-> **Status:** early development. The project builds and launches; saving from the share sheet comes next (Phase 1). See [docs/plan.md](docs/plan.md).
+> **Status:** early development. Saving from the share sheet, the clipboard screen and Settings work; next are device testing, the icon and the first TestFlight build. See [docs/plan.md](docs/plan.md).
 
 ## How it works
 

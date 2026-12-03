@@ -1,6 +1,6 @@
 # Capere: plan and decisions
 
-Status: **Phases 0, 2 and 3 done, Phase 4 under way; Phase 1 (extension spike) waiting for its second round of device checks.** The short version of each decision lives in the Decision log in [AGENTS.md](../AGENTS.md); this file keeps the reasoning.
+Status: **Phases 0, 2 and 3 done; Phase 4 waits on the icon, Phase 5 on App Store Connect; Phase 1 (extension spike) waits on its second round of device checks.** The short version of each decision lives in the Decision log in [AGENTS.md](../AGENTS.md); this file keeps the reasoning.
 
 Reference toolchain: Xcode 27.2, Swift 6.4, iOS 27.2.
 
@@ -152,8 +152,9 @@ Ordered by dependency. Every step ends with something verifiable and a proposed 
 
 ### Phase 5: Release
 - [ ] App IDs for the app and the extension, with the App Group capability (`xcodebuild -allowProvisioningUpdates` registers them on the first device build).
-- [ ] `PrivacyInfo.xcprivacy` (D9), CI (`make check` on every push to `main`, pull requests and releases).
-- [ ] `make archive` and `make upload` (an App Store build through `xcodebuild -exportArchive`), TestFlight.
+- [x] `PrivacyInfo.xcprivacy` (D9, `Config/`, copied into every target), CI (`make check` on every push to `main` and every pull request, on GitHub's `xcode-27` runner).
+- [x] `make archive` and `make upload` (an App Store build through `xcodebuild -exportArchive`, `Config/ExportOptions.plist`; App Store Connect manages the build number).
+- [ ] The app record in App Store Connect, then the first TestFlight build (needs the icon).
 - [ ] App Store listing: screenshots, description, privacy label, and App Review notes explaining how to reach *Save to Capere* (the action starts under *More*).
 - **Verify:** a TestFlight build installs and saves from the share sheet; the App Store submission is accepted.
 

@@ -66,9 +66,11 @@ make check                       # lint + test + test-sim: run before proposing 
 make hooks                       # once per clone: pre-push hook runs lint + test
 make lsp                         # point SourceKit-LSP at the app build (Capere/buildServer.json)
 make clean                       # delete build/ and the package's .build/
+make archive                     # Release archive for the App Store (signs with the Xcode account's team)
+make upload                      # archive, then upload to App Store Connect for TestFlight
 ```
 
-Every simulator target accepts `SIM="<device name>"` (default `iPhone 18 Pro`). Release targets (`archive`, `upload`) arrive in Phase 5.
+Every simulator target accepts `SIM="<device name>"` (default `iPhone 18 Pro`). `archive` and `upload` touch the signing account (certificates, profiles, App Store Connect): only the maintainer runs them. CI (`.github/workflows/ci.yml`) runs `make check` on every push to `main` and every pull request.
 
 ## Conventions
 

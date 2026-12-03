@@ -15,7 +15,7 @@ BUNDLE_ID = /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier'
 SOURCES = Capere CapereAction CapereShare Packages/CapereKit
 
 .DEFAULT_GOAL := help
-.PHONY: help generate test build test-sim run device hooks format lint check lsp clean
+.PHONY: help generate test build test-sim run device archive upload hooks format lint check lsp clean
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-12s %s\n", $$1, $$2}'
@@ -45,6 +45,14 @@ device: generate ## Build, install and launch on a connected iPhone (DEVICE=<UDI
 	$(XCODEBUILD_BASE) -destination 'platform=iOS,id=$(DEVICE)' -allowProvisioningUpdates -allowProvisioningDeviceRegistration build
 	xcrun devicectl device install app --device '$(DEVICE)' $(DEVICE_APP)
 	xcrun devicectl device process launch --device '$(DEVICE)' "$$($(BUNDLE_ID) $(DEVICE_APP)/Info.plist)" $(ARGS)
+
+ARCHIVE = build/Capere.xcarchive
+
+archive: generate ## Release archive for the App Store (signs with the Xcode account's team)
+	$(XCODEBUILD_BASE) -configuration Release -destination 'generic/platform=iOS' -archivePath $(ARCHIVE) -allowProvisioningUpdates archive
+
+upload: archive ## Archive, then upload to App Store Connect for TestFlight (the app must exist there first)
+	xcodebuild -exportArchive -archivePath $(ARCHIVE) -exportOptionsPlist Config/ExportOptions.plist -exportPath build/export -allowProvisioningUpdates
 
 hooks: ## Use the repo's git hooks (.githooks: lint + test before every push)
 	git config core.hooksPath .githooks

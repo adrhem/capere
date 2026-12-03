@@ -52,7 +52,9 @@ archive: generate ## Release archive for the App Store (signs with the Xcode acc
 	$(XCODEBUILD_BASE) -configuration Release -destination 'generic/platform=iOS' -archivePath $(ARCHIVE) -allowProvisioningUpdates archive
 
 upload: archive ## Archive, then upload to App Store Connect for TestFlight (the app must exist there first)
-	xcodebuild -exportArchive -archivePath $(ARCHIVE) -exportOptionsPlist Config/ExportOptions.plist -exportPath build/export -allowProvisioningUpdates
+# Xcode packs the .ipa with /usr/bin/rsync, which starts its peer from PATH; Homebrew's rsync 3.x rejects Apple's
+# --extended-attributes and the export fails with "Copy failed". A system-only PATH keeps both ends Apple's.
+	env PATH=/usr/bin:/bin:/usr/sbin:/sbin xcodebuild -exportArchive -archivePath $(ARCHIVE) -exportOptionsPlist Config/ExportOptions.plist -exportPath build/export -allowProvisioningUpdates
 
 hooks: ## Use the repo's git hooks (.githooks: lint + test before every push)
 	git config core.hooksPath .githooks

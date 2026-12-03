@@ -1,6 +1,6 @@
 # Capere: plan and decisions
 
-Status: **Phase 0 (scaffolding) done; Phase 1 (extension spike) next.** The short version of each decision lives in the Decision log in [AGENTS.md](../AGENTS.md); this file keeps the reasoning.
+Status: **Phase 0 (scaffolding) done; Phase 1 (extension spike) built, waiting for the device checks.** The short version of each decision lives in the Decision log in [AGENTS.md](../AGENTS.md); this file keeps the reasoning.
 
 Reference toolchain: Xcode 27.2, Swift 6.4, iOS 27.2.
 
@@ -126,8 +126,9 @@ Ordered by dependency. Every step ends with something verifiable and a proposed 
 - **Verify:** `make check` passes; `make run` opens the app on the simulator.
 
 ### Phase 1: Extension spike (D2)
-- [ ] An action extension that writes whatever it receives to the App Group container, and a debug screen in the app that lists it.
-- [ ] Try with UI (checkmark) and without; check D2's criteria 1–3 on a device (the simulator has no chat apps and no 48 MP photos).
+- [x] Two action extensions with the same save, side by side in the share sheet: "Save to Capere" (no UI) and "Save to Capere ✓" (a checkmark, spike-only target `CapereActionUI`). They write whatever they receive to `Spike/` in the App Group container, and log the types each attachment offers, the time and the memory left.
+- [x] A debug screen in the app that lists it, shows the log and copies an item back (the original bytes; or the original plus a JPEG).
+- [ ] Check D2's criteria 1–3 on a device (the simulator has no chat apps and no 48 MP photos); delete the losing variant.
 - **Verify:** results written into D2 and D6; UI or no UI decided.
 
 ### Phase 2: The store (CapereKit)

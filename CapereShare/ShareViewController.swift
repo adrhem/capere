@@ -38,8 +38,9 @@ private struct SavingView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .tint(Accent.saved.color)
         .task {
-            await SpikeSaver.save(items)
+            await Saver.save(items)
             saved = true
             try? await Task.sleep(for: .milliseconds(600))
             done()

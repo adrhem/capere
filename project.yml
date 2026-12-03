@@ -88,7 +88,8 @@ targets:
     platform: iOS
     sources:
       - CapereShare
-      - CapereAction/SpikeSaver.swift
+      - CapereAction/Saver.swift
+      - Capere/Accent.swift
     configFiles:
       Debug: Config/Shared.xcconfig
       Release: Config/Shared.xcconfig

@@ -1,6 +1,6 @@
 # Capere: plan and decisions
 
-Status: **Phase 0 (scaffolding) and Phase 2 (the store) done; Phase 1 (extension spike) built, waiting for the device checks.** The short version of each decision lives in the Decision log in [AGENTS.md](../AGENTS.md); this file keeps the reasoning.
+Status: **Phases 0, 2 and 3 done, Phase 4 under way; Phase 1 (extension spike) waiting for its second round of device checks.** The short version of each decision lives in the Decision log in [AGENTS.md](../AGENTS.md); this file keeps the reasoning.
 
 Reference toolchain: Xcode 27.2, Swift 6.4, iOS 27.2.
 
@@ -140,12 +140,12 @@ Ordered by dependency. Every step ends with something verifiable and a proposed 
 - **Verify:** `make test` covers save, duplicates, order, pinning, prune and clear.
 
 ### Phase 3: The screen
-- [ ] List of cards, tap to copy (haptic + message), Share, context menu (Pin included), swipe to delete, Paste (`PasteButton`), Clear with confirmation, empty state.
-- [ ] The extension uses the store; the app rereads it on becoming active.
+- [x] List of cards, tap to copy (haptic + message), Share, context menu (Pin included), swipe to delete, Paste (`PasteButton`), Clear with confirmation, empty state.
+- [x] The extensions use the store (`Saver`; the provider loading lives in CapereKit, shared with Paste); the app rereads it on becoming active. Debug builds keep the spike's log, in Settings.
 - **Verify:** save from Safari and Photos, open Capere, copy a card and paste it elsewhere; paste from inside the app; pin an item and Clear.
 
 ### Phase 4: Settings and polish
-- [ ] Settings sheet (retention, accent color, About), pruning on becoming active and on every save.
+- [x] Settings sheet (retention, accent color, About), pruning on becoming active and on every save. The list also hides items as they expire while it's open (it redraws every minute).
 - [ ] Icon (Icon Composer) and the extension glyph; String Catalog en + es; VoiceOver pass.
 - **Verify:** with 15 minutes, an unpinned item saved 16 minutes ago doesn't show and its file is gone, and a pinned one stays; the accent color changes the app and the extension.
 

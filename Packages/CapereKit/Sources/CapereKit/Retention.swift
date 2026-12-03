@@ -22,7 +22,8 @@ public enum Retention: String, CaseIterable, Sendable {
         self = defaults.string(forKey: Self.key).flatMap(Retention.init(rawValue:)) ?? .default
     }
 
-    func hasExpired(_ item: Item, now: Date) -> Bool {
+    /// Pinned items never expire.
+    public func hasExpired(_ item: Item, now: Date) -> Bool {
         guard let interval, !item.isPinned else { return false }
         return now.timeIntervalSince(item.date) >= interval
     }

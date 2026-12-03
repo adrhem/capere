@@ -102,7 +102,7 @@ final class StoreTests {
         // Saved with no extension, as an app that offers only `public.image` hands it over.
         let source = store.root.appending(path: "shared-image")
         try FileManager.default.createDirectory(at: store.root, withIntermediateDirectories: true)
-        try png().write(to: source)
+        try Self.png().write(to: source)
 
         let fromFile = try store.save(imageAt: source, now: start)
         #expect(fromFile.url.pathExtension == "png")
@@ -110,7 +110,7 @@ final class StoreTests {
         #expect(!fromFile.isText)
 
         // The same bytes as data are the same item.
-        let fromData = try store.save(imageData: png(), now: minutes(1))
+        let fromData = try store.save(imageData: Self.png(), now: minutes(1))
         #expect(fromData.id == fromFile.id)
         #expect(store.items(now: minutes(1), retention: .never).count == 1)
     }
@@ -130,7 +130,7 @@ final class StoreTests {
     }
 
     /// A 2×2 PNG, made here so no image is committed.
-    func png() throws -> Data {
+    static func png() throws -> Data {
         let context = try #require(
             CGContext(
                 data: nil, width: 2, height: 2, bitsPerComponent: 8, bytesPerRow: 0,

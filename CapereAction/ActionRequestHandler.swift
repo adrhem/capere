@@ -8,7 +8,7 @@ final class ActionRequestHandler: NSObject, NSExtensionRequestHandling {
         nonisolated(unsafe) let items = context.inputItems as? [NSExtensionItem] ?? []
         nonisolated(unsafe) let context = context
         Task { @MainActor in
-            await SpikeSaver.save(items)
+            await Saver.save(items)
             context.completeRequest(returningItems: nil)
         }
     }

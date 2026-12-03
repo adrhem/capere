@@ -1,0 +1,78 @@
+#if canImport(UIKit)
+    import Foundation
+    import Testing
+    import UIKit
+    import UniformTypeIdentifiers
+
+    @testable import CapereKit
+
+    /// The shapes apps hand over through the share sheet or the clipboard. Runs on the simulator (`make test-sim`).
+    final class ItemProviderTests {
+        let store = Store(root: FileManager.default.temporaryDirectory.appending(path: "CapereKitTests-\(UUID())"))
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+        deinit {
+            try? FileManager.default.removeItem(at: store.root)
+        }
+
+        /// How apps register text: as a string, as plain-text data, or as an attributed string.
+        enum TextShape: CaseIterable, Sendable {
+            case string, data, attributedString
+
+            func provider() -> NSItemProvider {
+                switch self {
+                case .string:
+                    return NSItemProvider(object: "hello" as NSString)
+                case .data:
+                    let provider = NSItemProvider()
+                    provider.registerDataRepresentation(for: .plainText) {
+                        $0(Data("hello".utf8), nil)
+                        return nil
+                    }
+                    return provider
+                case .attributedString:
+                    return NSItemProvider(object: NSAttributedString(string: "hello"))
+                }
+            }
+        }
+
+        @Test(arguments: TextShape.allCases)
+        func savesTextInAnyClass(_ shape: TextShape) async throws {
+            let item = try #require(try await store.save(shape.provider(), now: now))
+            #expect(item.text() == "hello")
+        }
+
+        @Test func savesAWebURLAsText() async throws {
+            let provider = NSItemProvider(object: URL(string: "https://example.com/a")! as NSURL)
+            let item = try #require(try await store.save(provider, now: now))
+            #expect(item.text() == "https://example.com/a")
+        }
+
+        @Test func savesImageDataOfferedOnlyAsPublicImage() async throws {
+            let png = try StoreTests.png()
+            let provider = NSItemProvider()
+            provider.registerDataRepresentation(for: .image) {
+                $0(png, nil)
+                return nil
+            }
+            let item = try #require(try await store.save(provider, now: now))
+            #expect(item.type == .png)
+        }
+
+        @Test func savesAnImageObject() async throws {
+            let image = try #require(UIImage(data: try StoreTests.png()))
+            let item = try #require(try await store.save(NSItemProvider(object: image), now: now))
+            #expect(!item.isText)
+            #expect(UIImage(contentsOfFile: item.url.path) != nil)
+        }
+
+        @Test func skipsAnythingElse() async throws {
+            let provider = NSItemProvider()
+            provider.registerDataRepresentation(for: .pdf) {
+                $0(Data([1, 2, 3]), nil)
+                return nil
+            }
+            #expect(try await store.save(provider, now: now) == nil)
+        }
+    }
+#endif

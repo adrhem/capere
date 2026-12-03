@@ -1,6 +1,6 @@
 # Capere: plan and decisions
 
-Status: **Phase 0 (scaffolding) done; Phase 1 (extension spike) built, waiting for the device checks.** The short version of each decision lives in the Decision log in [AGENTS.md](../AGENTS.md); this file keeps the reasoning.
+Status: **Phase 0 (scaffolding) and Phase 2 (the store) done; Phase 1 (extension spike) built, waiting for the device checks.** The short version of each decision lives in the Decision log in [AGENTS.md](../AGENTS.md); this file keeps the reasoning.
 
 Reference toolchain: Xcode 27.2, Swift 6.4, iOS 27.2.
 
@@ -73,7 +73,7 @@ Retention (D5) and accent color, through `@AppStorage(store: UserDefaults(suiteN
 
 ### D5. Auto-delete by age ✅
 
-- *Delete Items After*: 15 minutes, 1 hour, 1 day, Never. It applies to each item from the moment it was saved (or last re-saved, D3), not as a wipe of everything every 15 minutes. Pinned items are never deleted.
+- *Delete Items After*: 15 minutes, 1 hour, 1 day, Never. It applies to each item from the moment it was saved (or last re-saved, D3), not as a wipe of everything every 15 minutes. Pinned items are never deleted. Unpinning counts as saving again, so an item pinned long ago isn't deleted the moment it's unpinned.
 - **Default: Never.** Nothing disappears unless the user chooses it.
 - **When:** each time the app becomes active, and on each save from the extension. The list also hides expired items, so one is never shown even if it's still on disk.
 - `ponytail:` no background task. An expired item stays on disk until the app or the extension runs next. Upgrade path: a `BGAppRefreshTask`, which iOS runs when it decides to, so it guarantees nothing either.
@@ -136,7 +136,7 @@ Ordered by dependency. Every step ends with something verifiable and a proposed 
 - **Verify:** results written into D2 and D6; action, share extension or both decided.
 
 ### Phase 2: The store (CapereKit)
-- [ ] Save text and image (atomically, named by SHA-256), a re-save moves the item to the top, list pinned first then newest first, pin and unpin, delete one, clear (pinned kept), prune by age with the clock injected (pinned kept).
+- [x] Save text and image (atomically, named by SHA-256), a re-save moves the item to the top, list pinned first then newest first, pin and unpin, delete one, clear (pinned kept), prune by age with the clock injected (pinned kept). `Store` and `Retention` in CapereKit.
 - **Verify:** `make test` covers save, duplicates, order, pinning, prune and clear.
 
 ### Phase 3: The screen

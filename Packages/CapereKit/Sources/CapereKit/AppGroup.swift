@@ -15,4 +15,9 @@ public enum AppGroup {
             FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0)
         }
     }
+
+    /// The group's preferences (plan D4), read by the app and the extension; the standard ones without a group.
+    public static var defaults: UserDefaults {
+        UserDefaults(suiteName: identifier()) ?? .standard
+    }
 }

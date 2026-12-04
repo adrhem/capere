@@ -76,6 +76,35 @@
             #expect(UIImage(contentsOfFile: item.url.path) != nil)
         }
 
+        /// Older apps (Telegram) register an image the pre-iOS 11 way, only as `public.image`: a file URL, data or an image
+        /// object, which the newer loading calls can't coerce.
+        enum LegacyImageShape: CaseIterable, Sendable {
+            case fileURL, data, image
+
+            func provider(png: Data, folder: URL) throws -> NSItemProvider {
+                let item: any NSSecureCoding
+                switch self {
+                case .fileURL:
+                    let url = folder.appending(path: "legacy-image")
+                    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                    try png.write(to: url)
+                    item = url as NSURL
+                case .data:
+                    item = png as NSData
+                case .image:
+                    item = try #require(UIImage(data: png))
+                }
+                return NSItemProvider(item: item, typeIdentifier: UTType.image.identifier)
+            }
+        }
+
+        @Test(arguments: LegacyImageShape.allCases)
+        func savesAnImageRegisteredTheOldWay(_ shape: LegacyImageShape) async throws {
+            let provider = try shape.provider(png: StoreTests.png(), folder: store.root.appending(path: "source"))
+            let item = try #require(try await store.save(provider, now: now))
+            #expect(UIImage(contentsOfFile: item.url.path) != nil)
+        }
+
         @Test func skipsAnythingElse() async throws {
             let provider = NSItemProvider()
             provider.registerDataRepresentation(for: .pdf) {

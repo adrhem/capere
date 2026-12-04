@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// Capere in the share sheet's app row (plan D2): the same save as the "Save to Capere" action, with a checkmark that
-/// closes itself.
+/// Capere in the share sheet's app row (plan D2): the same save as the "Save to Capere" action, with a checkmark (or a
+/// cross, when it couldn't save) that closes itself.
 final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -22,15 +22,15 @@ final class ShareViewController: UIViewController {
 private struct SavingView: View {
     let items: [NSExtensionItem]
     let done: () -> Void
-    @State private var saved = false
+    @State private var saved: Bool?
 
     var body: some View {
         VStack(spacing: 12) {
-            if saved {
-                Image(systemName: "checkmark.circle.fill")
+            if let saved {
+                Image(systemName: saved ? "checkmark.circle.fill" : "xmark.circle.fill")
                     .font(.system(size: 64))
-                    .foregroundStyle(.tint)
-                Text("Saved")
+                    .foregroundStyle(saved ? AnyShapeStyle(.tint) : AnyShapeStyle(.red))
+                Text(saved ? "Saved" : "Couldn't Save")
                     .font(.headline)
             } else {
                 ProgressView()
@@ -39,9 +39,10 @@ private struct SavingView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .tint(Accent.saved.color)
         .task {
-            await Saver.save(items)
-            saved = true
-            try? await Task.sleep(for: .milliseconds(600))
+            let saved = await Saver.save(items)
+            self.saved = saved
+            // A failure stays longer, so it's read.
+            try? await Task.sleep(for: .milliseconds(saved ? 600 : 1500))
             done()
         }
     }

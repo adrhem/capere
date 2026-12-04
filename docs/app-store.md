@@ -17,6 +17,7 @@ Capere keeps a history of the text and images you save, so you can copy them aga
 - Save from any app: share text or an image to Capere.
 - Or copy as usual, open Capere and tap Paste.
 - Tap a card to copy it again, or share it.
+- Extract the text in an image and copy it line by line.
 - Pin what you want to keep. Everything else can be deleted automatically after 15 minutes, 1 hour or 1 day, or never.
 
 Private by design: no account, no network access, no analytics. Everything stays on your iPhone, and Capere never reads your clipboard unless you tap Paste.
@@ -30,16 +31,33 @@ Capere guarda un historial de los textos y las imágenes que guardas, para copia
 - Guarda desde cualquier app: comparte un texto o una imagen con Capere.
 - O copia como siempre, abre Capere y toca Pegar.
 - Toca una tarjeta para copiarla de nuevo, o compártela.
+- Extrae el texto de una imagen y cópialo línea por línea.
 - Fija lo que quieras conservar. Lo demás se puede borrar solo después de 15 minutos, 1 hora o 1 día, o nunca.
 
 Privada por diseño: sin cuenta, sin acceso a la red, sin analíticas. Todo se queda en tu iPhone, y Capere nunca lee tu portapapeles a menos que toques Pegar.
 
 Código abierto con licencia MIT.
 
+## What's New in 1.1.0
+
+**English**
+
+- Extract the text in an image: swipe right on it, or touch and hold it, and copy the text line by line.
+- Images shared from some apps are now saved.
+- A simpler icon that looks good tinted.
+- Delete is always red.
+
+**Español**
+
+- Extrae el texto de una imagen: deslízala a la derecha o mantenla presionada, y copia el texto línea por línea.
+- Ahora se guardan las imágenes compartidas desde algunas apps.
+- Un ícono más simple que se ve bien teñido.
+- Eliminar siempre es rojo.
+
 ## Keywords
 
-- **en:** clipboard,history,copy,paste,pasteboard,snippets,notes,save,text,images
-- **es:** portapapeles,historial,copiar,pegar,guardar,texto,imágenes,notas
+- **en:** clipboard,history,copy,paste,pasteboard,snippets,notes,save,text,images,ocr
+- **es:** portapapeles,historial,copiar,pegar,guardar,texto,imágenes,notas,ocr,extraer
 
 ## App information
 

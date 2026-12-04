@@ -1,6 +1,6 @@
 # Capere
 
-A clipboard history for iOS. Save text and images from anywhere, and copy them again with one tap.
+A clipboard history for iOS. Save text and images from anywhere and copy them again with one tap.
 
 *Capere* is Latin for "to take".
 
@@ -14,16 +14,16 @@ A clipboard history for iOS. Save text and images from anywhere, and copy them a
 
 iOS doesn't let apps keep a history of what you copy, or add themselves to the menu that appears when you select text. Capere uses what iOS does allow:
 
-- **From any app:** select text (or open an image) and choose *Share > Save to Capere*. The first time, it's under *More*: move it into Favorites to keep it at the top of the list.
+- **From any app:** select text (or open an image) and choose *Share > Save to Capere*. The first time it's under *More*: move it into Favorites to keep it at the top of the list.
 - **From the clipboard:** copy as usual, open Capere and tap Paste.
 
-Capere shows what you saved as a list of cards, newest first. Tap a card to copy it again, or share it. Pin the ones you want to keep; the rest can be deleted automatically after 15 minutes, 1 hour or 1 day, or never.
+Capere shows what you saved as a list of cards, newest first. Tap a card to copy it again or share it. Swipe right on an image (or touch and hold it) to extract its text and copy it line by line. Pin the ones you want to keep; the rest can be deleted automatically after 15 minutes, 1 hour or 1 day, or never.
 
 ## Principles
 
-- Native frameworks only: SwiftUI, Liquid Glass, the share sheet. No dependencies.
-- Private by design: no network, no analytics, no account. Everything stays on your iPhone, and Capere never reads the clipboard unless you tap Paste. See the [privacy policy](docs/privacy.md).
-- One screen, simple on purpose.
+- Native frameworks only: SwiftUI, Liquid Glass and the share sheet. No extra dependencies.
+- Private by design: no network, no analytics and no account. Everything stays on your iPhone and Capere never reads the clipboard unless you tap Paste. See the [privacy policy](docs/privacy.md).
+- One screen: simple by design.
 
 ## Requirements
 

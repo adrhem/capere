@@ -154,6 +154,7 @@ private struct ItemCard: View {
     let setPinned: (Bool) -> Void
     let delete: () -> Void
     private let text: String?
+    @State private var showsText = false
 
     init(
         item: Item, now: Date, copy: @escaping () -> Void, setPinned: @escaping (Bool) -> Void,
@@ -197,6 +198,7 @@ private struct ItemCard: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityActions {
                 pinButton
+                if text == nil { Button("Extract Text") { showsText = true } }
                 Button("Delete", action: delete)
             }
 
@@ -206,13 +208,23 @@ private struct ItemCard: View {
         }
         .contextMenu {
             Button("Copy", systemImage: "doc.on.doc", action: copy)
+            if text == nil { extractText }
             share
             pinButton
             Button("Delete", systemImage: "trash", role: .destructive, action: delete)
         }
-        .swipeActions {
-            Button("Delete", systemImage: "trash", role: .destructive, action: delete)
+        .swipeActions(edge: .leading) {
+            if text == nil { extractText }
         }
+        .swipeActions {
+            // Red whatever the accent: the screen's tint would otherwise win over the destructive role.
+            Button("Delete", systemImage: "trash", role: .destructive, action: delete).tint(.red)
+        }
+        .sheet(isPresented: $showsText) { TextSheet(item: item) }
+    }
+
+    private var extractText: some View {
+        Button("Extract Text", systemImage: "text.viewfinder") { showsText = true }
     }
 
     private var pinButton: some View {
@@ -227,6 +239,65 @@ private struct ItemCard: View {
         } else {
             ShareLink(item: item.url)
         }
+    }
+}
+
+/// The lines of text in an image (plan D10): tap one to copy it, or copy them all. The rows just copied get a checkmark.
+private struct TextSheet: View {
+    let item: Item
+    @Environment(\.dismiss) private var dismiss
+    @State private var lines: [String]?
+    @State private var copied = IndexSet()
+    @State private var copies = 0
+
+    var body: some View {
+        NavigationStack {
+            List(Array((lines ?? []).enumerated()), id: \.offset) { index, line in
+                Button {
+                    copy(line, rows: [index])
+                } label: {
+                    HStack {
+                        Text(line).frame(maxWidth: .infinity, alignment: .leading)
+                        if copied.contains(index) {
+                            Image(systemName: "checkmark").foregroundStyle(.tint)
+                        }
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: "Copy: \(line)"))
+            }
+            .overlay {
+                if lines == nil {
+                    ProgressView()
+                } else if lines?.isEmpty == true {
+                    ContentUnavailableView("No Text Found", systemImage: "text.viewfinder")
+                }
+            }
+            .navigationTitle("Text in Image")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Copy All", systemImage: "doc.on.doc") {
+                        copy(lines?.joined(separator: "\n") ?? "", rows: IndexSet(integersIn: 0..<(lines?.count ?? 0)))
+                    }
+                    .disabled(lines?.isEmpty != false)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done", systemImage: "checkmark") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .sensoryFeedback(.success, trigger: copies)
+        .task { lines = (try? await item.recognizedLines()) ?? [] }
+    }
+
+    private func copy(_ text: String, rows: IndexSet) {
+        UIPasteboard.general.string = text
+        copied = rows
+        copies += 1
+        AccessibilityNotification.Announcement("Copied").post()
     }
 }
 

@@ -89,7 +89,7 @@ Retention (D5) and accent color, through `@AppStorage(store: UserDefaults(suiteN
 - **Empty state:** `ContentUnavailableView` saying how to add items ("Share text or an image to Capere, or paste it here"). It's the only onboarding.
 - **Liquid Glass:** system components only (toolbar, buttons, sheets), so the glass comes for free. **No `glassEffect` on the cards:** Apple keeps glass for the control layer, and content goes underneath.
 - **Settings** (sheet), in this order: Clipboard (*Delete Items After*, a menu picker), Appearance (accent color: a palette of 8 presets, saved by name, not a free `ColorPicker`), About (version, source code, MIT license, credits).
-- **Icon:** an Icon Composer file (`Capere/AppIcon.icon`) with light and dark variants: the Heroicons *clipboard-document-check* glyph (MIT) and the word "capere" in Outfit (SIL Open Font License, converted to outlines) over guide lines.
+- **Icon:** an Icon Composer file (`Capere/AppIcon.icon`) with light, dark and tinted variants: only the Heroicons *clipboard-document-check* glyph (MIT), with no word or lines, so it reads well when tinted.
 - **Languages:** String Catalogs in English and Spanish (`Localizable.xcstrings` per target, `InfoPlist.xcstrings` for the action's name). The build extracts new UI strings into them.
 - The copy rules in AGENTS.md (*UI copy & Settings guidelines*) apply.
 
@@ -110,6 +110,13 @@ Retention (D5) and accent color, through `@AppStorage(store: UserDefaults(suiteN
 - `PrivacyInfo.xcprivacy` in every target: required-reason APIs `UserDefaults` (`1C8F.1`, App Group) and file timestamps (`C617.1`, files in the container).
 - `ITSAppUsesNonExemptEncryption = NO`: SHA-256 for file names is not encryption, and TestFlight stops asking on every build.
 - Debug builds log what each extension receives (types, sizes, timing; never the content) to a file in the container, shown in Settings. Release builds compile it out.
+
+## D10. Extract text from images
+
+- **Vision on the device** (`RecognizeTextRequest`, the engine behind Live Text), with the language detected: no network, no new permission, no dependency. It runs only when asked, so a save stays a plain copy (D2) and nothing is stored besides the image.
+- **Where:** "Extract Text" in an image card's context menu (touch and hold), as its leading swipe action (swipe right) and as an accessibility action.
+- **What:** a sheet with one row per recognized line, in Vision's order (down one column, then the next). Tap a row to copy it; *Copy All* copies every line, one per line. The rows just copied get a checkmark; an empty result says so.
+- Not VisionKit's Live Text overlay: selecting on the image itself is harder to do line by line. Searching images by their text would need the text cached, so it stays an idea.
 
 ---
 

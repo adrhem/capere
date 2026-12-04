@@ -28,25 +28,13 @@
             {
               "appearance": "dark",
               "value": {
-                "solid": "srgb:0.66667,0.66667,0.66667,1.00000"
-              }
-            }
-          ]
-        },
-        {
-          "name": "word",
-          "image-name": "word.svg",
-          "glass": true,
-          "fill-specializations": [
-            {
-              "value": {
-                "solid": "srgb:0.13333,0.13333,0.13333,1.00000"
+                "solid": "srgb:0.93333,0.93333,0.93333,1.00000"
               }
             },
             {
-              "appearance": "dark",
+              "appearance": "tinted",
               "value": {
-                "solid": "srgb:0.93333,0.93333,0.93333,1.00000"
+                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
               }
             }
           ]
@@ -54,36 +42,6 @@
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.5
-      },
-      "translucency": {
-        "enabled": false,
-        "value": 0.5
-      }
-    },
-    {
-      "layers": [
-        {
-          "name": "guides",
-          "image-name": "guides.svg",
-          "glass": false,
-          "fill-specializations": [
-            {
-              "value": {
-                "solid": "srgb:0.83922,0.83922,0.83922,1.00000"
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "srgb:0.26667,0.26667,0.26667,1.00000"
-              }
-            }
-          ]
-        }
-      ],
-      "shadow": {
-        "kind": "none",
         "opacity": 0.5
       },
       "translucency": {

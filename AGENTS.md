@@ -42,7 +42,7 @@ Capere/                  # app target: SwiftUI views only
 CapereAction/            # action extension ("Save to Capere"): hands the shared items to the store (Saver.swift)
 CapereShare/             # share extension ("Capere" in the app row): the same Saver, with a checkmark
 Packages/CapereKit/      # local SPM package, one module
-  Sources/CapereKit      # item model, file store, retention. Foundation, CryptoKit, ImageIO, UniformTypeIdentifiers; UIKit to read item providers.
+  Sources/CapereKit      # item model, file store, retention, text recognition. Foundation, CryptoKit, ImageIO, UniformTypeIdentifiers, Vision; UIKit to read item providers.
   Tests/CapereKitTests
 docs/                    # served by GitHub Pages; privacy.md is the App Store privacy policy, keep its path
 ```
@@ -116,3 +116,4 @@ Every simulator target accepts `SIM="<device name>"` (default `iPhone 18 Pro`). 
 | D7 | One screen of cards with text search (every word, any order, ignoring accents), Settings as a sheet; system components only; String Catalog in English and Spanish | Approved | Liquid Glass comes from the system; glass stays on the control layer (plan D7). |
 | D8 | XcodeGen; app + action and share extensions; one local package `CapereKit`; App Group derived from the bundle ID; no dependencies | Approved | CLI workflow without the Xcode GUI; the logic tests with `swift test`; a contributor changes only their bundle ID (plan D8). |
 | D9 | No network or analytics; privacy manifests for the required-reason APIs; no non-exempt encryption | Approved | Nothing leaves the device; App Store and TestFlight requirements (plan D9). |
+| D10 | Extract text from an image on request with Vision, from its card's menu or a swipe right: a sheet of lines, tap one to copy it | Approved | On-device Live Text engine, no permission or dependency; line by line is easier than selecting on the image (plan D10). |

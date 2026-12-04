@@ -1,6 +1,6 @@
 # Third-party notices
 
-Capere has no code dependencies. The app icon (`Capere/AppIcon.icon`) uses two third-party works.
+Capere has no code dependencies. The app icon (`Capere/AppIcon.icon`) uses two third-party works; the action's icon (`CapereAction/Assets.xcassets`) uses its Heroicons glyph.
 
 ## Heroicons
 

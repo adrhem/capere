@@ -69,10 +69,6 @@ Then, once:
 
 Install the Swift extension. SourceKit-LSP understands `Packages/CapereKit` on its own; for the app and the extension it needs xcode-build-server. Run `make lsp` once (it builds, then writes `Capere/buildServer.json`), then *Swift: Restart LSP Server*. Build again after adding files.
 
-## Known issues
-
-- **"Save to Capere" shows a blank icon in the share sheet's actions list.** iOS 27 draws a placeholder grid in dark mode and a black square in light mode. What we tried that didn't fix it: a transparent template PNG (as Bitwarden's action ships), a one-layer Icon Composer icon, a view-based action, renaming the icon set, a new build number, and reinstalling and restarting the device. The action works; "Capere" in the app row shows its icon.
-
 ## Contributing
 
 Agents and humans: read [AGENTS.md](AGENTS.md) first. It holds the conventions, commands and decision log. The App Store listing and the release checklist are in [docs/app-store.md](docs/app-store.md).

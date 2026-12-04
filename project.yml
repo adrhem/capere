@@ -72,6 +72,9 @@ targets:
       Debug: Config/Shared.xcconfig
       Release: Config/Shared.xcconfig
     settings:
+      # The clipboard glyph, drawn as a template in the share sheet's actions list. iOS caches an extension's icon by
+      # bundle ID, past reinstalls and restarts: to see a new icon on a device that showed the old one, try another ID.
+      ASSETCATALOG_COMPILER_APPICON_NAME: ActionIcon
       PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_IDENTIFIER).action
       TARGETED_DEVICE_FAMILY: "1"
     entitlements:

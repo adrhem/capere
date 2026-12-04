@@ -10,7 +10,9 @@ DEVICE ?= $(shell xcrun devicectl list devices --filter "Reality = 'physical'" -
 XCODEBUILD_BASE = xcodebuild -project Capere.xcodeproj -scheme Capere -derivedDataPath build
 XCODEBUILD = $(XCODEBUILD_BASE) -destination 'platform=iOS Simulator,name=$(SIM)'
 APP = build/Build/Products/Debug-iphonesimulator/Capere.app
-DEVICE_APP = build/Build/Products/Debug-iphoneos/Capere.app
+# Build configuration for `make device`: Release to try what App Review gets.
+CONFIG ?= Debug
+DEVICE_APP = build/Build/Products/$(CONFIG)-iphoneos/Capere.app
 BUNDLE_ID = /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier'
 SOURCES = Capere CapereAction CapereShare Packages/CapereKit
 
@@ -39,10 +41,10 @@ run: build ## Build, then install and launch on the simulator
 	xcrun simctl install '$(SIM)' $(APP)
 	xcrun simctl launch '$(SIM)' "$$($(BUNDLE_ID) $(APP)/Info.plist)" $(ARGS)
 
-device: generate ## Build, install and launch on a connected iPhone (DEVICE=<UDID>)
+device: generate ## Build, install and launch on a connected iPhone (DEVICE=<UDID>, CONFIG=Release)
 	@test -n "$(DEVICE)" || { echo 'No physical device found: connect and unlock the iPhone, or pass DEVICE=<UDID>.'; exit 1; }
 # With the Xcode account, xcodebuild registers the device, the App IDs and the App Group on first use.
-	$(XCODEBUILD_BASE) -destination 'platform=iOS,id=$(DEVICE)' -allowProvisioningUpdates -allowProvisioningDeviceRegistration build
+	$(XCODEBUILD_BASE) -configuration $(CONFIG) -destination 'platform=iOS,id=$(DEVICE)' -allowProvisioningUpdates -allowProvisioningDeviceRegistration build
 	xcrun devicectl device install app --device '$(DEVICE)' $(DEVICE_APP)
 	xcrun devicectl device process launch --device '$(DEVICE)' "$$($(BUNDLE_ID) $(DEVICE_APP)/Info.plist)" $(ARGS)
 

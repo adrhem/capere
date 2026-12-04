@@ -115,7 +115,7 @@ Retention (D5) and accent color, through `@AppStorage(store: UserDefaults(suiteN
 
 - **Vision on the device** (`RecognizeTextRequest`, the engine behind Live Text), with the language detected: no network, no new permission, no dependency. It runs only when asked, so a save stays a plain copy (D2) and nothing is stored besides the image.
 - **Where:** "Extract Text" in an image card's context menu (touch and hold), as its leading swipe action (swipe right) and as an accessibility action.
-- **What:** a sheet with one row per recognized line, in Vision's order (down one column, then the next). Tap a row to copy it; *Copy All* copies every line, one per line. The rows just copied get a checkmark; an empty result says so.
+- **What:** a sheet with one row per recognized line, in Vision's order (down one column, then the next). Tap a row to copy it; *Copy All* copies every line, one per line. The rows just copied get a checkmark; an empty result, or an image Vision can't read, says so.
 - Not VisionKit's Live Text overlay: selecting on the image itself is harder to do line by line. Searching images by their text would need the text cached, so it stays an idea.
 
 ---

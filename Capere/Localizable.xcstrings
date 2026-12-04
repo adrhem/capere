@@ -204,6 +204,16 @@
         }
       }
     },
+    "Couldn't Read Image": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer la imagen"
+          }
+        }
+      }
+    },
     "Debug": {
       "shouldTranslate": false
     },

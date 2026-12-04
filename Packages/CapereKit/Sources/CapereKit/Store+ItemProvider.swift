@@ -48,12 +48,16 @@
                     return item
                 }
             }
-            let png = try await provider.image(type: type) { image -> Result<Data, Failure>? in
+            let png: @Sendable (UIImage) -> Result<Data, Failure>? = { image in
                 let pixels = image.size.width * image.scale * image.size.height * image.scale
                 guard pixels <= Self.maxDecodedPixels else { return .failure(.tooLarge) }
                 return image.pngData().map { .success($0) }
             }
-            return try save(imageData: png.get(), now: now)
+            // An image object registered today, then one registered the old way.
+            if let data = try? await provider.object(UIImage.self, transform: png) {
+                return try save(imageData: data.get(), now: now)
+            }
+            return try await save(imageData: provider.image(type: type, transform: png).get(), now: now)
         }
     }
 

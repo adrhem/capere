@@ -6,7 +6,7 @@ import os
 /// action and the share extension.
 @MainActor
 enum Saver {
-    /// Whether it saved something and nothing failed: an app that shares only what Capere can't read (a PDF) saved nothing.
+    /// Whether it saved anything. False when every item failed, or when an app shared only what Capere can't read (a PDF).
     @discardableResult
     static func save(_ items: [NSExtensionItem]) async -> Bool {
         guard let store = Store.shared() else { return false }
@@ -14,7 +14,6 @@ enum Saver {
         let now = Date.now
         var log = DebugLog(count: providers.count)
         var saved = false
-        var failed = false
         for (index, provider) in providers.enumerated() {
             let start = ContinuousClock.now
             let result: Result<Item?, any Error>
@@ -25,14 +24,11 @@ enum Saver {
                 result = .failure(error)
             }
             log.add(provider, result, since: start)
-            switch result {
-            case .success(let item): saved = saved || item != nil
-            case .failure: failed = true
-            }
+            if case .success(.some) = result { saved = true }
         }
         store.prune(now: now, retention: Retention(from: AppGroup.defaults))
         log.write(to: store)
-        return saved && !failed
+        return saved
     }
 }
 

@@ -198,7 +198,7 @@ private struct ItemCard: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityActions {
                 pinButton
-                if text == nil { Button("Extract Text") { showsText = true } }
+                if !item.isText { Button("Extract Text") { showsText = true } }
                 Button("Delete", action: delete)
             }
 
@@ -208,13 +208,13 @@ private struct ItemCard: View {
         }
         .contextMenu {
             Button("Copy", systemImage: "doc.on.doc", action: copy)
-            if text == nil { extractText }
+            if !item.isText { extractText }
             share
             pinButton
             Button("Delete", systemImage: "trash", role: .destructive, action: delete)
         }
         .swipeActions(edge: .leading) {
-            if text == nil { extractText }
+            if !item.isText { extractText }
         }
         .swipeActions {
             // Red whatever the accent: the screen's tint would otherwise win over the destructive role.
@@ -246,7 +246,10 @@ private struct ItemCard: View {
 private struct TextSheet: View {
     let item: Item
     @Environment(\.dismiss) private var dismiss
+    /// Nil while Vision reads the image.
     @State private var lines: [String]?
+    /// Vision couldn't read the image: said so, rather than "No Text Found".
+    @State private var failed = false
     @State private var copied = IndexSet()
     @State private var copies = 0
 
@@ -266,9 +269,12 @@ private struct TextSheet: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(String(localized: "Copy: \(line)"))
+                .accessibilityValue(copied.contains(index) ? String(localized: "Copied") : "")
             }
             .overlay {
-                if lines == nil {
+                if failed {
+                    ContentUnavailableView("Couldn't Read Image", systemImage: "exclamationmark.triangle")
+                } else if lines == nil {
                     ProgressView()
                 } else if lines?.isEmpty == true {
                     ContentUnavailableView("No Text Found", systemImage: "text.viewfinder")
@@ -290,7 +296,13 @@ private struct TextSheet: View {
         }
         .presentationDetents([.medium, .large])
         .sensoryFeedback(.success, trigger: copies)
-        .task { lines = (try? await item.recognizedLines()) ?? [] }
+        .task {
+            do {
+                lines = try await item.recognizedLines()
+            } catch {
+                failed = true
+            }
+        }
     }
 
     private func copy(_ text: String, rows: IndexSet) {

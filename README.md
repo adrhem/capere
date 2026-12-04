@@ -8,7 +8,7 @@ A clipboard history for iOS. Save text and images from anywhere, and copy them a
   <img src="docs/demo.gif" width="300" alt="Capere's list of saved items: a pinned Isaac Asimov quote, a Julio Cortázar poem and a photo. Searching &quot;vacios&quot; finds the poem, accents ignored.">
 </p>
 
-> **Status:** version 1.0, coming soon to the App Store. The design decisions are in [docs/plan.md](docs/plan.md).
+> **[Download on the App Store](https://apps.apple.com/app/capere/id6842638258)** for iPhone, iOS 27 or later. The design decisions are in [docs/plan.md](docs/plan.md).
 
 ## How it works
 
@@ -27,7 +27,7 @@ Capere shows what you saved as a list of cards, newest first. Tap a card to copy
 
 ## Requirements
 
-- iOS 27 or later
+- An iPhone with iOS 27 or later (iPad isn't supported)
 - Xcode 27 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 
 ## Building

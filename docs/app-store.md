@@ -43,13 +43,13 @@ Código abierto con licencia MIT.
 
 ## App information
 
-- **Category:** Productivity; secondary: Utilities.
+- **Category:** Utilities; secondary: Productivity.
 - **Support URL:** https://github.com/adrhem/capere/issues
 - **Privacy policy URL:** https://adrhem.github.io/capere/privacy (GitHub Pages serves `docs/` from `main`)
 - **Copyright:** 2026 Adrián Hernández
 - **Age rating:** every questionnaire answer is No or None.
 - **Content rights:** no third-party content.
-- **Price:** free, in every country.
+- **Price:** free, in every country or region except China mainland (it needs a security assessment and an AI content declaration). iPhone only: not on Apple silicon Macs or Apple Vision Pro, where it is untested.
 
 ## Privacy
 
@@ -58,7 +58,7 @@ Código abierto con licencia MIT.
 
 ## Screenshots
 
-6.9-inch (1320 × 2868), from the `iPhone 18 Pro Max` simulator; App Store Connect scales them down for smaller iPhones. Show the list, search, the share sheet with Capere, Settings, and dark mode. Use text written for the screenshots, not quotes from published works.
+iPhone with Dynamic Island, medium display (1206 × 2622), from the `iPhone 18 Pro` simulator; App Store Connect uses them for every iPhone size. Five per language, in order: the list, the share sheet with Capere, search, dark mode, Settings. Build them from a Release build (Debug adds a section to Settings). The sample items must be in the public domain: quotes from authors whose works are out of copyright (Lovecraft, Poe, Bécquer) and an old artwork (Hokusai's *The Great Wave*).
 
 ## App Review notes
 

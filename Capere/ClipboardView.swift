@@ -101,6 +101,8 @@ struct ClipboardView: View {
             if scenePhase == .active { reload() }
         }
         .onChange(of: retention) { reload() }
+        // Here, not on the App: an @AppStorage there updated the tint only on the first change. Reaches the sheet too.
+        .tint(accent.color)
     }
 
     /// The items Clear deletes: unpinned and still shown.

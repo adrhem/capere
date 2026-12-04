@@ -27,7 +27,7 @@
         }
 
         /// The file the app hands over is copied, never decoded (an extension's memory limit is tight). With no file, its
-        /// data is saved instead. Only bytes ImageIO can't read (an app shared an image object) are decoded, once, to PNG.
+        /// data is saved instead. Only an image object (no file or data ImageIO can read) is decoded, once, to PNG.
         nonisolated(nonsending) private func saveImage(from provider: NSItemProvider, type: UTType, now: Date)
             async throws -> Item
         {
@@ -48,7 +48,7 @@
                     return item
                 }
             }
-            let png = try await provider.object(UIImage.self) { image -> Result<Data, Failure>? in
+            let png = try await provider.image(type: type) { image -> Result<Data, Failure>? in
                 let pixels = image.size.width * image.scale * image.size.height * image.scale
                 guard pixels <= Self.maxDecodedPixels else { return .failure(.tooLarge) }
                 return image.pngData().map { .success($0) }
@@ -79,6 +79,22 @@
             try await withCheckedThrowingContinuation { continuation in
                 _ = loadDataRepresentation(for: type) { data, error in
                     continuation.resume(with: Result { try data ?? { throw error ?? CocoaError(.fileReadUnknown) }() })
+                }
+            }
+        }
+
+        /// The image object an app registered, decoded by `transform` inside the handler. `loadItem` hands it over as the
+        /// app registered it, so it also reads one registered the pre-iOS 11 way, `NSItemProvider(item:typeIdentifier:)`
+        /// under `public.image` (Telegram), which `loadObject(ofClass:)` can't coerce to `UIImage`. Deprecated in iOS 27,
+        /// with no replacement that reads it.
+        @diagnose(DeprecatedDeclaration, as: ignored)
+        nonisolated(nonsending) func image<Value: Sendable>(
+            type: UTType, transform: @escaping @Sendable (UIImage) -> Value?
+        ) async throws -> Value {
+            try await withCheckedThrowingContinuation { continuation in
+                loadItem(forTypeIdentifier: type.identifier) { item, error in
+                    let value = (item as? UIImage).flatMap(transform)
+                    continuation.resume(with: Result { try value ?? { throw error ?? CocoaError(.fileReadUnknown) }() })
                 }
             }
         }

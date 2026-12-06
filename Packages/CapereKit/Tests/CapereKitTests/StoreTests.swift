@@ -1,4 +1,5 @@
 import CoreGraphics
+import CoreText
 import Foundation
 import ImageIO
 import Testing
@@ -115,6 +116,20 @@ final class StoreTests {
         #expect(store.items(now: minutes(1), retention: .never).count == 1)
     }
 
+    @Test func recognizesTheLinesOfTextInAnImage() async throws {
+        let image = try store.save(imageData: Self.png(lines: ["Hello Capere", "Second line"]), now: start)
+        let lines: [String]
+        do {
+            lines = try await image.recognizedLines()
+        } catch {
+            // CI's macOS VMs can't run text recognition: Vision throws `unknownError` there. Real Macs and iPhones can.
+            try Test.cancel("Vision can't recognize text on this machine: \(error)")
+        }
+        #expect(lines == ["Hello Capere", "Second line"])
+        #expect(try await store.save(imageData: Self.png(), now: start).recognizedLines() == [])
+        #expect(try await store.save(text: "Hello", now: start).recognizedLines() == [])
+    }
+
     @Test func refusesBytesThatAreNotAnImage() {
         #expect(throws: Store.Failure.unreadableImage) { try store.save(imageData: Data("text".utf8), now: start) }
         #expect(store.items(now: start, retention: .never).isEmpty)
@@ -179,14 +194,28 @@ final class StoreTests {
         #expect(Retention(from: defaults) == .oneHour)
     }
 
-    /// A 2×2 PNG, made here so no image is committed.
-    static func png() throws -> Data {
+    /// A PNG made here, so no image is committed: 2×2 and red, or the given lines in black on white.
+    static func png(lines: [String] = []) throws -> Data {
+        let (width, height) = lines.isEmpty ? (2, 2) : (800, 100 * lines.count)
         let context = try #require(
             CGContext(
-                data: nil, width: 2, height: 2, bitsPerComponent: 8, bytesPerRow: 0,
+                data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
                 space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-        context.setFillColor(red: 1, green: 0, blue: 0, alpha: 1)
-        context.fill(CGRect(x: 0, y: 0, width: 2, height: 2))
+        context.setFillColor(red: 1, green: lines.isEmpty ? 0 : 1, blue: lines.isEmpty ? 0 : 1, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        context.setFillColor(red: 0, green: 0, blue: 0, alpha: 1)
+        let font = CTFontCreateWithName("Helvetica" as CFString, 48, nil)
+        for (index, line) in lines.enumerated() {
+            let text = NSAttributedString(
+                string: line,
+                attributes: [
+                    NSAttributedString.Key(kCTFontAttributeName as String): font,
+                    NSAttributedString.Key(kCTForegroundColorFromContextAttributeName as String): true,
+                ])
+            // Core Graphics counts from the bottom: the first line goes on top.
+            context.textPosition = CGPoint(x: 20, y: height - 100 * (index + 1) + 35)
+            CTLineDraw(CTLineCreateWithAttributedString(text), context)
+        }
         let image = try #require(context.makeImage())
         let data = NSMutableData()
         let destination = try #require(

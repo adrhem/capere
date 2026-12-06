@@ -1,6 +1,6 @@
 # Third-party notices
 
-Capere has no code dependencies. The app icon (`Capere/AppIcon.icon`) uses two third-party works; the action's icon (`CapereAction/Assets.xcassets`) uses its Heroicons glyph.
+Capere has no code dependencies. The app icon (`Capere/AppIcon.icon`) and the action's icon (`CapereAction/Assets.xcassets`) use one Heroicons glyph.
 
 ## Heroicons
 
@@ -29,9 +29,3 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
-
-## Outfit
-
-The word "capere" is set in [Outfit](https://github.com/Outfitio/Outfit-Fonts) (Medium) and converted to outlines; the font itself is not included.
-
-Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts). Licensed under the [SIL Open Font License, Version 1.1](https://openfontlicense.org).

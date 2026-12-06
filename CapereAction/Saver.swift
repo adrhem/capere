@@ -6,11 +6,14 @@ import os
 /// action and the share extension.
 @MainActor
 enum Saver {
-    static func save(_ items: [NSExtensionItem]) async {
-        guard let store = Store.shared() else { return }
+    /// Whether it saved anything. False when every item failed, or when an app shared only what Capere can't read (a PDF).
+    @discardableResult
+    static func save(_ items: [NSExtensionItem]) async -> Bool {
+        guard let store = Store.shared() else { return false }
         let providers = items.flatMap { $0.attachments ?? [] }
         let now = Date.now
         var log = DebugLog(count: providers.count)
+        var saved = false
         for (index, provider) in providers.enumerated() {
             let start = ContinuousClock.now
             let result: Result<Item?, any Error>
@@ -21,9 +24,11 @@ enum Saver {
                 result = .failure(error)
             }
             log.add(provider, result, since: start)
+            if case .success(.some) = result { saved = true }
         }
         store.prune(now: now, retention: Retention(from: AppGroup.defaults))
         log.write(to: store)
+        return saved
     }
 }
 
